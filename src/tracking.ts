@@ -11,11 +11,11 @@ const META_STANDARD_EVENTS: Record<string, string> = {
   registration_form_click: "Lead",
   whatsapp_channel_click: "Lead",
   whatsapp_group_click: "Lead",
-  fullstack_bootcamp_checkout_click: "InitiateCheckout",
   qissa_pack_click: "InitiateCheckout",
   watch_free_workshop_click: "ViewContent",
   explore_paid_bootcamp_click: "ViewContent",
   youtube_workshop_play: "ViewContent",
+  fullstack_bootcamp_checkout_click: "InitiateCheckout",
 };
 
 export function track(event: string, params: Record<string, unknown> = {}) {
@@ -40,10 +40,33 @@ const rules: { match: (url: URL) => boolean; event: string; params?: Record<stri
   { match: u => u.hostname.endsWith("facebook.com"), event: "facebook_page_click" },
   { match: u => u.hostname === "chat.whatsapp.com", event: "whatsapp_group_click" },
   { match: u => u.hostname === "rzp.io" && u.pathname.includes("gi2dk7aW"), event: "fullstack_bootcamp_checkout_click", params: { value: 999, currency: "INR" } },
-  { match: u => u.hostname === "rzp.io" || u.hostname.endsWith("razorpay.com"), event: "qissa_pack_click", params: { value: 499, currency: "INR" } },
+  { match: u => u.origin === location.origin && u.hash === "#full-programme", event: "course_offer_click", params: { course: "full_stack_ai_bootcamp", price: 999 } },
+  { match: u => u.hostname === "rzp.io" || u.hostname.endsWith("razorpay.com"), event: "razorpay_checkout_click" },
 ];
 
 export function initTracking() {
+  let pageViewed = false;
+  const emitPageView = () => {
+    if (pageViewed) return;
+    pageViewed = true;
+    if (location.pathname.replace(/\/+$/, "") === "/free-odia-ai-bootcamp/watch") {
+      track("bootcamp_watch_page_view", { page_path: location.pathname });
+    }
+  };
+  emitPageView();
+  window.addEventListener("pageshow", emitPageView);
+  const offer = document.querySelector('[data-track-area="watch_course_offer"]');
+  if (offer && "IntersectionObserver" in window) {
+    let seen = false;
+    const observer = new IntersectionObserver(entries => {
+      if (!seen && entries.some(entry => entry.isIntersecting)) {
+        seen = true;
+        track("course_offer_visible", { course: "full_stack_ai_bootcamp", price: 999 });
+        observer.disconnect();
+      }
+    }, { threshold: 0.2 });
+    observer.observe(offer);
+  }
   document.addEventListener(
     "click",
     e => {

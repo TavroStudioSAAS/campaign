@@ -25,6 +25,7 @@ import pathImg from "./assets/img/learning-path.webp";
 import vlogImg from "./assets/img/vlog-editor.webp";
 import shringarImg from "./assets/img/shringar.webp";
 import { track } from "./tracking";
+import storyverseImg from "./assets/img/storyverse-screens.jpg";
 import PlyrYoutubePlayer from "./PlyrYoutubePlayer";
 import { BOOTCAMP_WATCH_PATH, FULLSTACK_PATH } from "./routes";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Brain, Check, ChevronRight, Gamepad2, Globe, MessageCircle, Mic, Music, Play, Smartphone, Sparkles, Star, Users, Video, Volume2 } from "lucide-react";
@@ -159,8 +160,8 @@ export default function BootcampPage() {
           <div className="grid items-center gap-7 lg:grid-cols-[1.05fr_.95fr]">
             <div className="order-2 lg:order-1">
               <div className="inline-flex flex-wrap items-center gap-2"><span className="rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-[#211500]">✦ FREE AI BOOTCAMP</span><span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold">Odia + English • Beginner Friendly</span></div>
-              <h1 className="font-display mt-5 text-[clamp(2.35rem,10vw,4.55rem)] leading-[0.98] font-extrabold text-balance">Odia re <span className="text-amber-300">AI Sikha,</span><br />Nije App Banaha!</h1>
-              <p className="mt-4 text-[17px] leading-7 text-white/85 max-w-xl">FREE AI Bootcamp — Learn AI. Build App. Make Game. In Odia. <span className="font-odia text-white">Tumara idea, AI sahajya re, bastaba app heba.</span></p>
+              <h1 className="font-display mt-5 text-[clamp(2.35rem,10vw,4.55rem)] leading-[0.98] font-extrabold text-balance"><span className="font-odia">ମାତ୍ର 1 ଘଣ୍ଟାରେ AI ସାହାଯ୍ୟରେ ତିଆରି କରନ୍ତୁ ନିଜର Mobile App!</span></h1>
+              <p className="mt-4 text-[17px] leading-7 text-white/85 max-w-xl">Watch how we build a professional mobile application from scratch using AI. Learn AI in Odia and discover how to turn your ideas into apps.</p>
               <div className="mt-5 flex flex-wrap gap-2">{pills.map(p => <span key={p} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[13px] font-bold"><Check size={15} className="text-amber-300" />{p}</span>)}</div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href="#watch-free-workshop" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--orange)] px-6 py-4 text-[15px] font-extrabold text-white glow-orange transition hover:-translate-y-0.5 sm:w-auto"><Play size={18} className="fill-current" /> Watch Free Workshop</a>
@@ -180,9 +181,10 @@ export default function BootcampPage() {
       <main className="bg-[var(--surface)]">
         {/* WATCH FREE WORKSHOP (PLYR YOUTUBE) */}
         <section data-track-area="watch_free_workshop" id="watch-free-workshop" className="mx-auto max-w-5xl scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-16">
-          <SectionHead kicker="Watch the Free Workshop • Odia" title={<>Watch making apps with AI <span className="text-[#ff6b1a]">in Odia — FREE</span></>} sub="Pura free workshop video dekha — au jadi 1-month live Full Stack AI Bootcamp join karibaku chahucha, tale enroll kara." />
+          <SectionHead kicker="Watch the Free Workshop • Odia" title={<>Your free, practical AI app-building session <span className="text-[#ff6b1a]">starts here</span></>} sub="Watch the complete practical session and build your understanding step by step." />
           <div className="mt-7 rounded-[1.8rem] border border-[var(--line)] bg-[#0b1020] p-3 shadow-2xl sm:p-5">
             <PlyrYoutubePlayer videoId={YT_WORKSHOP_ID} title="Watch Free Odia AI Workshop" />
+            <p className="mt-3 text-center text-sm text-white/65">The player remembers your viewing position where YouTube and your browser allow it. Playback starts only when you press play.</p>
             <div className="mt-4 flex flex-col items-center justify-between gap-4 rounded-2xl border border-amber-300/20 bg-white/5 p-4 text-white sm:flex-row sm:p-5">
               <div className="text-center sm:text-left">
                 <span className="inline-block rounded-full bg-amber-300/15 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-300 uppercase">Next Step • Paid Bootcamp</span>
@@ -191,6 +193,23 @@ export default function BootcampPage() {
               </div>
               <a href={FULLSTACK_PATH} className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-[#211500] shadow-md transition hover:-translate-y-0.5 sm:w-auto">Explore Paid Bootcamp ₹999 <ArrowRight size={16} /></a>
             </div>
+          </div>
+          <section data-track-area="storyverse_preview" className="mt-12 overflow-hidden rounded-[1.8rem] bg-[#0b1020] text-white shadow-xl sm:mt-16">
+            <div className="grid items-center gap-5 p-5 sm:p-8 lg:grid-cols-[.8fr_1.2fr]">
+              <div>
+                <span className="rounded-full bg-amber-300/15 px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-amber-300">PRACTICAL PROJECT PREVIEW</span>
+                <h2 className="font-display mt-4 text-3xl font-extrabold leading-tight">StoryVerse: a digital bookstore app concept</h2>
+                <p className="mt-3 text-sm leading-6 text-white/75">The course page presents this project’s screens: book discovery, search, cart, coupon, checkout and payment interface. These screenshots show the UI journey; they do not verify a live backend or successful payment.</p>
+                <a href={FULLSTACK_PATH} onClick={() => track("storyverse_showcase_interaction", { source: "watch_page" })} className="mt-5 inline-flex items-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-[#211500]">See the complete programme <ArrowRight size={16} /></a>
+              </div>
+              <img src={storyverseImg} alt="StoryVerse app screen montage showing home, catalogue, cart, checkout and reader UI" loading="lazy" width={1024} height={682} className="w-full rounded-2xl bg-white/5 object-contain" />
+            </div>
+          </section>
+          <div id="full-programme" data-track-area="watch_course_offer" className="mt-8 scroll-mt-24 rounded-[1.5rem] border border-amber-300/30 bg-[#11182b] p-5 text-white sm:p-7">
+            <p className="text-xs font-extrabold tracking-[.16em] text-amber-300">THE NEXT STEP</p>
+            <h2 className="font-display mt-2 text-2xl font-extrabold sm:text-3xl">Want guided help building your own apps?</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">The one-month live programme is ₹999. Existing course details list weekend live sessions (4 hours per week), 3–4 app projects, recordings, a private community, mentor support, and project resources. Review the full details before enrolling.</p>
+            <a href={FULLSTACK_PATH} className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--orange)] px-5 py-3.5 text-sm font-extrabold text-white">Explore the complete programme — ₹999 <ArrowRight size={17} /></a>
           </div>
         </section>
 
@@ -265,8 +284,7 @@ export default function BootcampPage() {
 
       {/* STICKY MOBILE CTA */}
       <div data-track-area="sticky_mobile_cta" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0b1020]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur sm:hidden">
-        <div className="flex gap-2"><a href="#watch-free-workshop" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-4 py-3.5 text-[15px] font-extrabold text-white"><Play size={18} className="fill-current" /> Watch Free Workshop</a><a href={CHANNEL} target="_blank" rel="noopener" aria-label="Join WhatsApp Channel" className="grid w-12 place-items-center rounded-full bg-[#18a34a] text-white"><MessageCircle size={22} /></a></div>
-        <p className="mt-1.5 text-center text-[11px] font-semibold text-white/60">100% FREE • Instant access • Join WhatsApp for updates</p>
+        <a href={FULLSTACK_PATH} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-amber-300 px-4 py-3 text-[15px] font-extrabold text-[#211500]">JOIN NOW — ₹999 <ArrowRight size={17} /></a>
       </div>
     </div>
   );

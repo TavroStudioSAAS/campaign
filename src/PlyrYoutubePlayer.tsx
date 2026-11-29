@@ -36,10 +36,40 @@ export default function PlyrYoutubePlayer({
           noCookie: true,
           rel: 0,
           modestbranding: 1,
+          enablejsapi: 1,
+          origin: window.location.origin,
         },
+        storage: { enabled: true, key: `plyr:${videoId}` },
       });
+      let started = false;
+      let completed = false;
+      const sentMilestones = new Set<number>();
+      const duration = () => plyr.duration || 0;
       plyr.on("play", () => {
-        track("youtube_workshop_play", { video_id: videoId, video_title: title });
+        if (!started) {
+          started = true;
+          track("youtube_workshop_play", { video_id: videoId, video_title: title });
+        }
+      });
+      plyr.on("timeupdate", () => {
+        const total = duration();
+        if (!total) return;
+        const percent = Math.floor((plyr.currentTime / total) * 100);
+        [10, 25, 50, 75, 90].forEach(mark => {
+          if (percent >= mark && !sentMilestones.has(mark)) {
+            sentMilestones.add(mark);
+            track("workshop_video_progress", { video_id: videoId, percent: mark });
+          }
+        });
+        if (plyr.currentTime >= 600 && !sentMilestones.has(600)) {
+          sentMilestones.add(600);
+          track("workshop_video_10_minute", { video_id: videoId, current_time: Math.floor(plyr.currentTime) });
+        }
+      });
+      plyr.on("ended", () => {
+        if (completed) return;
+        completed = true;
+        track("workshop_video_complete", { video_id: videoId });
       });
       playerInstance = plyr;
     }).catch(() => {});

@@ -165,7 +165,7 @@ export default function FullStackBootcampPage() {
                   Starts This Saturday
                 </span>
                 <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold">
-                  Limited to 20 Students Only
+                  Live guided learning
                 </span>
               </div>
 
@@ -228,17 +228,13 @@ export default function FullStackBootcampPage() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-xs font-extrabold text-amber-300">
                   <Gift size={14} /> Exclusive Launch Bundle
                 </span>
-                <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-extrabold text-emerald-300">
-                  Save ₹13,197
-                </span>
               </div>
 
               <div className="mt-4 flex items-baseline gap-3">
                 <span className="font-display text-5xl font-extrabold text-amber-300">₹999</span>
-                <span className="text-lg font-bold text-white/45 line-through">₹14,196+</span>
               </div>
               <p className="mt-1 text-xs font-semibold text-white/70">
-                One-time enrollment • Limited to 20 students only
+                One-time enrollment • Programme details and schedule are shown below.
               </p>
 
               <div className="mt-5 space-y-2.5">
@@ -437,7 +433,7 @@ export default function FullStackBootcampPage() {
                   Enroll in Paid Bootcamp — ₹999
                 </h3>
                 <p className="mt-1 text-sm text-white/75">
-                  Limited to 20 students. After payment verification, onboarding & access details are sent straight to your email.
+                  After payment verification, onboarding & access details are sent straight to your email.
                 </p>
               </div>
             </div>
@@ -505,7 +501,7 @@ export default function FullStackBootcampPage() {
           </a>
         </div>
         <p className="mt-1.5 text-center text-[11px] font-semibold text-white/60">
-          20 seats only • Details sent via email after payment
+          Details sent via email after payment verification
         </p>
       </div>
     </div>
