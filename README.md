@@ -1,19 +1,22 @@
 # CodeBitByBit Campaign Site
 
-Static React + Vite + Tailwind campaign site for CodeBitByBit, including the free Odia AI workshop, the ₹999 Full Stack AI App Developer programme, and the campaign home page. The deployed site is https://campaign.codebitbybit.com/.
+Static React + Vite + Tailwind campaign site for CodeBitByBit. The deployed site is https://campaign.codebitbybit.com/.
 
 ## Routes and experiences
 
-- `/` — campaign home page.
-- `/free-odia-ai-bootcamp/` — free AI bootcamp landing page.
-- `/free-odia-ai-bootcamp/watch/` — workshop watch page with the embedded YouTube player, StoryVerse screen preview, and paid programme offer.
-- `/full-stack-ai-bootcamp/` — programme details, project showcase, and the existing Razorpay enrolment link.
+- `/` — free AI campaign page with a StoryVerse project preview and links to the real NexoPlayer and Kathaa products.
+- `/free-odia-ai-bootcamp/` — free YouTube session followed by the free signup form and optional WhatsApp channel.
+- `/free-odia-ai-bootcamp/watch/` — legacy free-session URL; currently renders the same free-session page.
+- `/full-stack-ai-bootcamp/` — ₹999 one-month guided programme, StoryVerse project walkthrough, curriculum, portfolio links, and existing Razorpay checkout.
+- `/ai-bootcamp-299/` — existing ₹299 recorded Odia workshop page with the 1:12:34 StoryVerse recording, 15 timestamped chapters, test-mode payment disclosure, and prefilled WhatsApp links.
 
-The workshop video is YouTube ID `yCNGgr1f63U`, embedded through Plyr with the privacy-enhanced YouTube host. Playback begins on user action; browser/player storage can retain viewing position. A separate 29-second local MP4 is used for the short landing-page hero clip. StoryVerse images are UI screen previews; they are not proof of a live backend or successful payment processing.
+The free session and ₹299 workshop use YouTube ID `yCNGgr1f63U`, embedded through Plyr with the privacy-enhanced YouTube host. Playback begins on user action. The ₹299 page presents the 15 supplied chapter times. StoryVerse images are project UI screen previews; they are not proof of a live backend, a published app, or successful live payment processing. A verified direct checkout URL for the ₹299 offer is not present in the repository.
 
-The paid course page lists a one-month live programme, four hours per week (Saturday and Sunday, 7–9 PM), project resources and recordings, a private community, mentor support, and a ₹999 enrolment link. Access/onboarding is described by the page as following payment verification. This frontend repository contains no payment verification callback or backend, so confirmed purchase tracking must be configured in the payment integration outside this site.
+The ₹999 programme page lists a one-month live programme, four hours per week (Saturday and Sunday, 7–9 PM), project resources and recordings, a private community, mentor support, and the existing Razorpay enrolment link. Razorpay hosts checkout externally. This frontend repository contains no payment verification callback or backend, so it cannot send verified post-purchase access emails on its own. Automated fulfillment needs a server-side Razorpay webhook and an email provider API; keep both credentials in deployment secrets, never in frontend code.
 
-Analytics events are sent to the existing GTM data layer and Meta Pixel when available. The watch route tracks page view, first play, video progress at 10%, 25%, 50%, 75%, and 90%, the ten-minute milestone, and completion. Course offer visibility, StoryVerse showcase interaction, and outbound enrolment/payment clicks are also tracked. Purchase is not emitted by this client because a click is not a confirmed payment. There is no chapter navigation: actual YouTube chapter metadata was unavailable in the inspected repository and no source video timeline was provided.
+Signup submissions on the free, ₹299 and ₹999 pages post to `https://lms.tavrostudio.com/api/public/leads`. Paid submissions redirect to their Razorpay link only after the lead API reports success. The current Razorpay links are ₹299 `R7lixWwg` and ₹999 `gi2dk7aW`. The server must allow CORS from `https://campaign.codebitbybit.com` (and `http://localhost:5173` for local testing). Purchase access and email must be provisioned from the server after a verified Razorpay webhook; a form submission or checkout redirect is not a payment confirmation.
+
+Analytics events use the existing GTM data layer and Meta Pixel when available. Outbound payment clicks are not treated as confirmed purchases; payment confirmation requires an external verified event.
 
 ## Local development
 
@@ -23,10 +26,6 @@ Analytics events are sent to the existing GTM data layer and Meta Pixel when ava
 
 ## Notes
 
-- Hero video uses Video.js (`@videojs/react`). Its skin CSS uses cascade layers
-  that conflict with Tailwind's PostCSS, so the prebuilt skin is vendored at
-  `public/vendor/videojs-neutral-skin.css` (copied from
-  `node_modules/@videojs/react/dist/default/presets/video/neutral-skin.css`).
 - The long workshop player is Plyr wrapping YouTube IFrame playback. YouTube chapter metadata is not included in this repository, so the page does not invent chapter timestamps.
 
 ## Deploy

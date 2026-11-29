@@ -1,509 +1,61 @@
 import React from "react";
 import logo from "./assets/img/codebitbybit-logo.png";
-import wordmark from "./assets/img/logo-wordmark.webp";
-import bannerImg from "./assets/img/fullstack-bootcamp-banner.jpg";
-import storyverseImg from "./assets/img/storyverse-screens.jpg";
-import nexoLogo from "./assets/img/nexoplayer-logo.webp";
-import kathaaLogo from "./assets/img/kathaa-logo.webp";
 import mentorImg from "./assets/img/mentor.webp";
-import PlyrYoutubePlayer from "./PlyrYoutubePlayer";
+import storyverseImg from "./assets/img/storyverse-screens.jpg";
+import nexoImg from "./assets/img/nexoplayer.webp";
+import nexoLogo from "./assets/img/nexoplayer-logo.webp";
+import kathaaImg from "./assets/img/kathaa.webp";
+import kathaaLogo from "./assets/img/kathaa-logo.webp";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Check, MessageCircle, Play, ShieldCheck } from "lucide-react";
 import { BOOTCAMP_PATH } from "./routes";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Calendar,
-  Check,
-  Clock,
-  Code2,
-  Gift,
-  Headphones,
-  Infinity as InfinityIcon,
-  Layers,
-  Mail,
-  MessageCircle,
-  Play,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import LeadCaptureForm from "./LeadCaptureForm";
 
 const CHECKOUT = "https://rzp.io/rzp/gi2dk7aW";
 const CHANNEL = "https://whatsapp.com/channel/0029VbDnzsqHrDZpCa9z473T";
-const FB = "https://www.facebook.com/AIinOdia";
-const FORM = "https://forms.gle/6Nis15gEsEm7nnWu7";
 const PROFILE = "https://chandrakantabehera.dev/";
-const NEXO = "https://nexoplayer.chandrakantabehera.dev/";
-const KATHAA = "https://kathaa.app/";
-const BRAND = "https://codebitbybit.com/";
-const YT_VIDEO_ID = "yCNGgr1f63U";
-
-const bundle = [
-  {
-    name: "NexoPlayer",
-    benefit: "Lifetime Access",
-    mrp: "₹2,499",
-    badge: "FREE",
-    img: nexoLogo,
-  },
-  {
-    name: "Kathaa",
-    benefit: "1 Year Premium",
-    mrp: "₹699",
-    badge: "FREE",
-    img: kathaaLogo,
-  },
-  {
-    name: "StoryVerse",
-    benefit: "Source Code",
-    mrp: "₹999",
-    badge: "FREE",
-    img: logo,
-  },
-  {
-    name: "1:1 Mentor Support",
-    benefit: "Live Doubt & Guidance",
-    mrp: "",
-    badge: "Included",
-    icon: Headphones,
-  },
+const PROJECTS = [
+  { name: "NexoPlayer", kind: "Live audio + media product", image: nexoImg, mark: nexoLogo, href: "https://nexoplayer.chandrakantabehera.dev/" },
+  { name: "Kathaa.app", kind: "Live history audio product", image: kathaaImg, mark: kathaaLogo, href: "https://kathaa.app/" },
 ];
-
-const features = [
-  { icon: Calendar, title: "1 Month Live Bootcamp", desc: "Starts This Saturday — structured live sessions." },
-  { icon: Clock, title: "4 Hours / Week", desc: "Sat & Sun, 7–9 PM — easy to attend alongside college or job." },
-  { icon: Users, title: "Private Community Group", desc: "Direct peer & mentor support in our private group." },
-  { icon: InfinityIcon, title: "Lifetime Course Recordings", desc: "Rewatch every class anytime at your own pace." },
-  { icon: Layers, title: "Projects, Code & Resources", desc: "Build 3–4 real apps with full source code & assets." },
-  { icon: Rocket, title: "Build, Deploy & Monetise", desc: "Take real apps from idea to Razorpay checkout & launch." },
+const curriculum = [
+  { n: "01", title: "AI basics & coding agents", text: "Understand a practical AI-assisted workflow and where agents such as ChatGPT, Antigravity, Cursor and Codex fit." },
+  { n: "02", title: "Plan with prompts", text: "Turn a product idea into requirements, user journeys and a build blueprint with ChatGPT." },
+  { n: "03", title: "Generate images & app assets", text: "Create and organize suitable visual assets for the app experience." },
+  { n: "04", title: "UX/UI design", text: "Plan user flows, screens, navigation and a consistent mobile interface before implementation." },
+  { n: "05", title: "Flutter mobile development", text: "Build cross-platform app screens and core flows for Android and iOS with AI-assisted guidance." },
+  { n: "06", title: "Firebase & app data", text: "Set up a Firebase project and connect app data and backend flows in guided project work." },
+  { n: "07", title: "Razorpay checkout", text: "Build and test checkout states. Test transactions are separate from enabling live payments on your own account." },
+  { n: "08", title: "Emulator testing & debugging", text: "Run Android builds in an emulator, test user flows, find issues and improve the app." },
+  { n: "09", title: "Play Store release preparation", text: "Prepare an Android release and learn the store listing/update workflow. Publishing requires your developer account and Google review." },
 ];
+const outcomes = ["One month of live guided sessions", "Weekend schedule listed as Sat & Sun, 7–9 PM", "Recordings and project resources", "Private learner community and mentor support", "Guided practice across 3–4 app projects", "AI-assisted workflow for Android and iOS app building"];
 
-const storyverseScreens = [
-  "1. Splash",
-  "2. Onboarding",
-  "3. Home",
-  "4. Explore (Categories)",
-  "5. Search & Results",
-  "6. Book Details",
-  "7. Cart",
-  "8. Checkout",
-  "9. Razorpay Payment",
-  "10. Payment Success",
-  "11. Payment Failed / Pending",
-  "12. My Library",
-  "13. Immersive Reader",
-  "14. Profile & Orders",
-];
-
-function EnrollBtn({ label = "Enroll in Paid Bootcamp — ₹999", className = "" }: { label?: string; className?: string }) {
-  return (
-    <a
-      href={CHECKOUT}
-      target="_blank"
-      rel="noopener"
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-[var(--orange)] px-6 py-4 text-[15px] font-extrabold text-white glow-orange transition hover:-translate-y-0.5 ${className}`}
-    >
-      {label}
-      <ArrowRight size={18} />
-    </a>
-  );
+function EnrollLink({ className = "" }: { className?: string }) {
+  return <a href="#enroll-form" className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-[15px] font-extrabold text-white shadow-lg shadow-orange-900/25 transition hover:-translate-y-0.5 ${className}`}>Enroll securely — ₹999 <ArrowRight size={18} /></a>;
 }
 
 export default function FullStackBootcampPage() {
-  return (
-    <div
-      data-safe-area-inset-root
-      style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "#0b1020" }}
-      className="overflow-x-clip pb-[90px] sm:pb-0"
-    >
-      {/* HEADER */}
-      <header
-        data-track-area="header"
-        data-safe-area-sticky-top
-        style={{ top: "var(--safe-area-inset-top)" }}
-        className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur"
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="/" className="flex min-w-0 items-center gap-2">
-            <img src={logo} alt="CodeBitByBit logo" width="36" height="36" className="h-9 w-9 rounded-xl object-cover" />
-            <span className="leading-none">
-              <span className="font-display block text-[18px] font-extrabold tracking-tight text-white">CodeBitByBit</span>
-              <span className="block text-[10px] font-bold tracking-[0.18em] text-amber-300">LEARN • BUILD • LAUNCH</span>
-            </span>
-          </a>
-          <div className="flex items-center gap-2">
-            <a
-              href={BOOTCAMP_PATH}
-              className="hidden rounded-full border border-white/20 px-3.5 py-2 text-xs font-bold text-white/90 hover:bg-white/10 sm:inline-flex"
-            >
-              Free Bootcamp
-            </a>
-            <a
-              href={CHECKOUT}
-              target="_blank"
-              rel="noopener"
-              className="rounded-full bg-amber-300 px-4 py-2 text-[13px] font-extrabold text-[#1f1300] shadow-md"
-            >
-              Enroll ₹999
-            </a>
-          </div>
-        </div>
-      </header>
+  return <div data-safe-area-inset-root className="min-h-screen overflow-x-clip bg-[#0b1020] text-white" style={{ paddingTop: "var(--safe-area-inset-top)" }}>
+    <header data-track-area="header" className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur" style={{ top: "var(--safe-area-inset-top)" }}><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6"><a href="/" className="flex items-center gap-2"><img src={logo} alt="CodeBitByBit" className="h-9 w-9 rounded-xl" /><span className="font-display text-lg font-extrabold">CodeBitByBit</span></a><nav className="flex items-center gap-3"><a href={`${BOOTCAMP_PATH}#free-session`} className="hidden text-sm font-bold text-white/70 sm:inline">Free AI session</a><a href="#enroll-form" className="hidden rounded-full bg-amber-300 px-4 py-2.5 text-sm font-extrabold text-[#211500] sm:inline-flex">Enroll ₹999</a></nav></div></header>
 
-      {/* HERO + RIGHT SIDEBAR */}
-      <section data-track-area="hero" className="hero-bg text-white">
-        <div className="mx-auto max-w-6xl px-4 pt-7 pb-10 sm:px-6 sm:pt-12 sm:pb-14">
-          <div className="grid items-start gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            {/* LEFT CONTENT */}
-            <div>
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-extrabold text-white">
-                  ● LIVE ONLINE BOOTCAMP
-                </span>
-                <span className="rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-[#211500]">
-                  Starts This Saturday
-                </span>
-                <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold">
-                  Live guided learning
-                </span>
-              </div>
+    <main>
+      <section className="hero-bg"><div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1fr]">
+        <div><div className="flex flex-wrap gap-2"><span className="rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-[#211500]">1-MONTH LIVE PROGRAMME</span><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold">Odia + English • Beginner friendly</span></div><h1 className="font-display mt-5 text-[clamp(2.4rem,8vw,4.3rem)] font-extrabold leading-[1.02]">Build an app with AI.<br /><span className="text-amber-300">Take it toward launch.</span></h1><p className="mt-5 max-w-xl text-lg leading-8 text-white/78">Learn a guided, AI-assisted app-building workflow through practical projects: plan the experience, design screens, build core flows, and prepare for deployment. Beginner-friendly; no prior coding experience required.</p><div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80"><span className="flex items-center gap-2"><Check size={17} className="text-emerald-300" />3–4 guided app projects</span><span className="flex items-center gap-2"><Check size={17} className="text-emerald-300" />Android + iOS workflow</span></div><div className="mt-7 flex flex-col gap-3 sm:flex-row"><EnrollLink /><a href={`${BOOTCAMP_PATH}#free-session`} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 font-bold"><Play size={16} /> Preview the free session</a></div><div className="mt-4 flex items-center gap-2 text-sm text-white/60"><ShieldCheck size={16} className="text-emerald-300" />Razorpay checkout • One-time ₹999</div></div>
+        <a href="#storyverse" className="group relative block overflow-hidden rounded-[1.6rem] border border-white/15 bg-[#11182b] shadow-2xl"><img src={storyverseImg} alt="StoryVerse digital bookstore app screen montage: discovery, cart, checkout and reader views" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.02]" /><span className="absolute left-4 top-4 rounded-full bg-[#0b1020]/85 px-3 py-1.5 text-xs font-extrabold text-amber-300">FLAGSHIP PROJECT EXAMPLE</span><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#080c18] to-transparent p-5 pt-16"><span className="font-display block text-2xl font-extrabold">StoryVerse</span><span className="mt-1 block text-sm text-white/75">A bookstore app concept, explored screen by screen</span></span></a>
+      </div></section>
 
-              <h1 className="font-display mt-5 text-[clamp(2.2rem,8vw,3.9rem)] leading-[1.02] font-extrabold text-balance">
-                Full Stack <span className="text-amber-300">AI App Developer</span> Bootcamp
-              </h1>
-              <p className="mt-3 text-[17px] leading-7 text-white/85 max-w-2xl">
-                Design • Build • Launch • Monetise Real Apps with AI. First watch the free Odia workshop below, then join the 1-month live bootcamp to build 3–4 real apps.
-              </p>
+      <section id="storyverse" className="bg-[var(--surface)] px-4 py-14 text-[var(--ink)] sm:px-6 sm:py-20"><div className="mx-auto max-w-6xl"><div className="grid items-center gap-8 lg:grid-cols-[.9fr_1.1fr]"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">Learn through a real app journey</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">From first screen to checkout flow</h2><p className="mt-4 leading-7 text-[var(--muted)]">Use StoryVerse to understand how an app experience is planned and assembled: onboarding, browsing, search, book details, cart, checkout, payment states, library, and reader.</p><p className="mt-3 text-sm leading-6 text-[var(--muted)]">The image is a screen design montage. It shows the project UI and sample payment states; it is not evidence of a live payment integration or a published app.</p><a href="https://codebitbybit.com/" target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 font-extrabold text-orange-700">Explore CodeBitByBit projects <ArrowUpRight size={17} /></a></div><img src={storyverseImg} alt="StoryVerse project UI screens including app home, catalogue, cart, checkout and reader" loading="lazy" className="w-full rounded-2xl border border-[var(--line)] bg-[#0b1020] object-contain shadow-xl" /></div>
+        <div className="mt-10"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">Extended programme pathway</p><h3 className="font-display mt-2 text-2xl font-extrabold sm:text-3xl">AI foundations through app release preparation</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Build on the workshop foundations with broader project work across AI, visual design, app development, data, payments and release workflows.</p></div><div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{curriculum.map(c => <article key={c.n} className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"><span className="font-display text-3xl font-extrabold text-orange-600">{c.n}</span><h3 className="font-display mt-3 text-lg font-extrabold">{c.title}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{c.text}</p></article>)}</div></div>
+      </div></section>
 
-              {/* FREE WORKSHOP VIDEO FIRST — BIG PLYR YOUTUBE PLAYER */}
-              <div id="watch-workshop" className="mt-6 scroll-mt-24 rounded-[1.6rem] border border-amber-300/35 bg-[#0f1424] p-3 shadow-2xl sm:p-4">
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-xs font-extrabold text-amber-300">
-                    <Play size={13} className="fill-current" /> WATCH FREE WORKSHOP IN ODIA
-                  </span>
-                  <span className="text-xs font-semibold text-white/65">Step-by-step live app building</span>
-                </div>
-                <PlyrYoutubePlayer
-                  videoId={YT_VIDEO_ID}
-                  title="Watch making real apps with AI in Odia — Free Workshop"
-                />
-                <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-                  <EnrollBtn className="flex-1 sm:flex-none" />
-                  <a
-                    href={CHANNEL}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#18a34a] px-4 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5"
-                  >
-                    <MessageCircle size={16} />
-                    WhatsApp Channel
-                  </a>
-                  <a
-                    href={FB}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-4 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5"
-                  >
-                    Join FB Page <ArrowUpRight size={16} />
-                  </a>
-                  <a
-                    href={FORM}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-3.5 text-sm font-bold text-white/90 transition hover:bg-white/10"
-                  >
-                    Free Form <ArrowUpRight size={15} />
-                  </a>
-                </div>
-              </div>
-            </div>
+      <section className="bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20"><div className="mx-auto max-w-6xl"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">Proof of practice</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">See the apps behind the lessons</h2><p className="mt-3 leading-7 text-white/65">Explore products and project examples created by the mentor and CodeBitByBit.</p></div><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{PROJECTS.map(p => <a key={p.name} href={p.href} target="_blank" rel="noopener" className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[.04]"><img src={p.image} alt={`${p.name} ${p.kind} example`} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]" /><div className="flex items-center gap-3 p-4"><img src={p.mark} alt="" loading="lazy" className="h-11 w-11 rounded-xl object-cover" /><div className="min-w-0"><h3 className="font-display font-extrabold">{p.name}</h3><p className="text-xs text-white/60">{p.kind}</p></div><ArrowUpRight size={17} className="ml-auto shrink-0 text-white/55" /></div></a>)}</div></div></section>
 
-            {/* RIGHT SIDEBAR — STICKY PURCHASE CARD */}
-            <aside
-              data-track-area="course_sidebar"
-              className="rounded-[1.75rem] border-2 border-amber-300/80 bg-[#0f1424] p-6 text-white shadow-2xl lg:sticky lg:top-24"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/15 px-3 py-1 text-xs font-extrabold text-amber-300">
-                  <Gift size={14} /> Exclusive Launch Bundle
-                </span>
-              </div>
+      <section className="bg-[var(--surface)] px-4 py-14 text-[var(--ink)] sm:px-6 sm:py-20"><div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">What’s included</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">Guidance, practice, and a plan</h2><p className="mt-4 leading-7 text-[var(--muted)]">A focused month of guided learning with time to practise between live sessions.</p><div className="mt-6 rounded-2xl bg-[#11182b] p-5 text-white"><div className="flex items-start gap-3"><BadgeCheck size={22} className="mt-1 shrink-0 text-amber-300" /><div><h3 className="font-display text-lg font-extrabold">Live class schedule</h3><p className="mt-1 text-sm leading-6 text-white/70">The current programme page lists Saturday and Sunday, 7–9 PM. Confirm the next cohort dates before checkout.</p></div></div></div><a href={PROFILE} target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 font-extrabold text-orange-700">Meet mentor Chandrakanta Behera <ArrowUpRight size={17} /></a></div><ul className="grid content-start gap-3">{outcomes.map(x => <li key={x} className="flex gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4"><Check size={19} className="mt-0.5 shrink-0 text-emerald-600" /><span className="font-semibold">{x}</span></li>)}</ul></div><div className="mx-auto mt-10 max-w-6xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">Included project resources</p><div className="mt-4 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-[var(--surface)] p-4"><h3 className="font-display font-extrabold">StoryVerse</h3><p className="mt-1 text-sm text-[var(--muted)]">Project source code and assets</p></div><div className="rounded-xl bg-[var(--surface)] p-4"><h3 className="font-display font-extrabold">NexoPlayer</h3><p className="mt-1 text-sm text-[var(--muted)]">Lifetime access, per the current offer</p></div><div className="rounded-xl bg-[var(--surface)] p-4"><h3 className="font-display font-extrabold">Kathaa</h3><p className="mt-1 text-sm text-[var(--muted)]">One-year premium, per the current offer</p></div></div></div></section>
 
-              <div className="mt-4 flex items-baseline gap-3">
-                <span className="font-display text-5xl font-extrabold text-amber-300">₹999</span>
-              </div>
-              <p className="mt-1 text-xs font-semibold text-white/70">
-                One-time enrollment • Programme details and schedule are shown below.
-              </p>
+      <section id="enroll-form" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20"><div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/25 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_.9fr]"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">Your next step</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">Build your app skills with a mentor</h2><p className="mt-3 leading-7 text-white/70">One-month live programme, project practice, recordings and community support. Submit your details first, then continue to Razorpay.</p><p className="font-display mt-5 text-5xl font-extrabold text-amber-300">₹999</p><a href={`${BOOTCAMP_PATH}#free-session`} className="mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-bold"><Play size={16} /> Watch the free session</a><p className="mt-4 text-xs text-white/50">Use the same email in the form and at checkout. Enrollment emails are sent after the payment webhook confirms purchase.</p></div><LeadCaptureForm productId="odia-app-dev-course" productType="course" source="campaign-999-app-course" checkoutUrl={CHECKOUT} checkoutValue={999} submitLabel="Continue to Razorpay — ₹999" title="Register for the programme" /></div></section>
+    </main>
 
-              <div className="mt-5 space-y-2.5">
-                <EnrollBtn className="w-full" />
-                <a
-                  href="#watch-workshop"
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/15"
-                >
-                  <Play size={16} /> Watch Free Odia Workshop First
-                </a>
-              </div>
+    <footer className="bg-[#080c18] px-4 py-8 text-white/60"><div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left"><a href="/" className="flex items-center gap-2"><img src={logo} alt="" className="h-8 w-8 rounded-lg" /><span className="font-display font-extrabold text-white">CodeBitByBit</span></a><div className="flex flex-wrap items-center justify-center gap-4 text-sm"><a href={`${BOOTCAMP_PATH}#free-session`} className="hover:text-white">Free AI session</a><a href={PROFILE} target="_blank" rel="noopener" className="hover:text-white">Mentor portfolio</a><a href={CHANNEL} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-white"><MessageCircle size={15} />WhatsApp</a></div></div></footer>
 
-              <div className="mt-4 rounded-2xl border border-emerald-400/25 bg-emerald-400/10 p-3.5 text-xs leading-5 text-emerald-100">
-                <p className="flex items-center gap-1.5 font-extrabold text-emerald-300">
-                  <Mail size={14} /> What happens after you buy?
-                </p>
-                <p className="mt-1 text-white/85">
-                  After payment verification, you will receive the course access, live class schedule, private group link & bundle details directly in your email.
-                </p>
-              </div>
-
-              <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-sm text-white/85">
-                {[
-                  "1 Month Live Bootcamp (Sat & Sun, 7–9 PM)",
-                  "Build 3–4 Real Apps with AI",
-                  "NexoPlayer Lifetime Access (₹2,499 FREE)",
-                  "Kathaa 1 Year Premium (₹699 FREE)",
-                  "StoryVerse Full Source Code (₹999 FREE)",
-                  "1:1 Mentor Support + Lifetime Recordings",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <Check size={16} className="mt-0.5 shrink-0 text-amber-300" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
-                <a
-                  href={CHANNEL}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#18a34a] px-4 py-3 text-xs font-extrabold text-white"
-                >
-                  <MessageCircle size={16} /> Join WhatsApp Channel
-                </a>
-                <a
-                  href={FB}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1877f2] px-4 py-2.5 text-xs font-extrabold text-white"
-                >
-                  Join FB Page <ArrowUpRight size={14} />
-                </a>
-                <p className="pt-1 text-center text-[11px] text-white/60">
-                  Community group link is shared inside the WhatsApp Channel (spam-free).
-                </p>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <main className="bg-[var(--surface)]">
-        {/* EXCLUSIVE LAUNCH BUNDLE */}
-        <section data-track-area="bundle" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="rounded-[1.8rem] border border-[var(--line)] bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0d5] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#b45309]">
-                  <Sparkles size={13} /> Exclusive Launch Bundle
-                </span>
-                <h2 className="font-display mt-2 text-[clamp(1.6rem,6vw,2.3rem)] font-extrabold text-[var(--ink)]">
-                  Free Bonuses Worth ₹4,197+ Included
-                </h2>
-              </div>
-              <EnrollBtn label="Claim Bundle + Enroll ₹999" />
-            </div>
-
-            <div className="mt-6 overflow-hidden rounded-[1.4rem] border border-[var(--line)] bg-[#0b1020] shadow-lg">
-              <img
-                src={bannerImg}
-                alt="Full Stack AI App Developer Bootcamp — Exclusive Launch Bundle ₹999"
-                loading="lazy"
-                width={1024}
-                height={576}
-                className="aspect-video w-full object-contain"
-              />
-            </div>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {bundle.map((b) => (
-                <div
-                  key={b.name}
-                  className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4"
-                >
-                  {b.img ? (
-                    <img src={b.img} alt={b.name} className="h-12 w-12 shrink-0 rounded-xl bg-[#0b1020] object-cover" />
-                  ) : (
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#fff0d5] text-[#e35d00]">
-                      {b.icon && <b.icon size={22} />}
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <p className="font-display text-[17px] font-extrabold leading-tight text-[var(--ink)]">{b.name}</p>
-                    <p className="text-xs font-semibold text-[var(--muted)]">{b.benefit}</p>
-                    <div className="mt-1 flex items-center gap-2">
-                      {b.mrp && <span className="text-xs text-[var(--muted)] line-through">{b.mrp}</span>}
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
-                        {b.badge}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* STORYVERSE SHOWCASE — WHAT YOU WILL BUILD */}
-        <section data-track-area="storyverse" className="bg-[#0b1020] py-14 text-white sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto max-w-2xl text-center">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-extrabold tracking-[0.14em] text-amber-300 uppercase">
-                <Code2 size={14} /> Flagship App You Will Build
-              </span>
-              <h2 className="font-display mt-4 text-[clamp(1.85rem,7vw,3rem)] leading-[1.05] font-extrabold">
-                StoryVerse — <span className="text-amber-300">14 Complete App Screens</span>
-              </h2>
-              <p className="mt-3 text-white/75">
-                Build a full digital bookstore & immersive reading app with Cart, Razorpay Checkout, Payment Success/Failed states, Library & Reader — plus its full source code included FREE.
-              </p>
-            </div>
-
-            <div className="mt-8 overflow-hidden rounded-[1.6rem] border border-white/15 bg-[#0f1424] p-2 shadow-2xl sm:p-3">
-              <img
-                src={storyverseImg}
-                alt="StoryVerse 14 app screens including Splash, Onboarding, Home, Explore, Cart, Checkout, Razorpay Payment, Library and Immersive Reader"
-                loading="lazy"
-                width={1024}
-                height={682}
-                className="aspect-[3/2] w-full rounded-[1.2rem] object-contain"
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {storyverseScreens.map((screen) => (
-                <span
-                  key={screen}
-                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90"
-                >
-                  {screen}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* BOOTCAMP SCHEDULE & FEATURES */}
-        <section data-track-area="features" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#fff0d5] px-3 py-1.5 text-[11px] font-extrabold tracking-[0.14em] text-[#b45309] uppercase">
-              <BadgeCheck size={14} /> Bootcamp Structure
-            </span>
-            <h2 className="font-display mt-4 text-[clamp(1.8rem,7vw,2.8rem)] leading-[1.05] font-extrabold text-[var(--ink)]">
-              1 Month Live. <span className="text-[#ff6b1a]">Real Results.</span>
-            </h2>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <article key={f.title} className="rounded-[1.4rem] border border-[var(--line)] bg-white p-5 shadow-sm">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#fff0d5] text-[#e35d00]">
-                  <f.icon size={22} />
-                </div>
-                <h3 className="font-display mt-4 text-[19px] font-extrabold text-[var(--ink)]">{f.title}</h3>
-                <p className="mt-1.5 text-[14px] leading-6 text-[var(--muted)]">{f.desc}</p>
-              </article>
-            ))}
-          </div>
-
-          {/* MENTOR + FINAL ENROLL BOX */}
-          <div className="mt-10 grid items-center gap-6 rounded-[1.8rem] border-2 border-amber-300 bg-[#0f1424] p-6 text-white shadow-2xl sm:p-8 lg:grid-cols-[1fr_auto]">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <img
-                src={mentorImg}
-                alt="Chandrakanta Behera — Mentor"
-                loading="lazy"
-                className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-amber-300"
-              />
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  Mentor: Chandrakanta Behera
-                </p>
-                <h3 className="font-display mt-1 text-2xl font-extrabold">
-                  Enroll in Paid Bootcamp — ₹999
-                </h3>
-                <p className="mt-1 text-sm text-white/75">
-                  After payment verification, onboarding & access details are sent straight to your email.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <EnrollBtn />
-              <span className="flex items-center justify-center gap-1.5 text-xs text-emerald-300">
-                <ShieldCheck size={14} /> Secure Razorpay Checkout
-              </span>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* FOOTER */}
-      <footer data-track-area="footer" className="bg-[#080c18] text-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div>
-              <a href={BRAND} target="_blank" rel="noopener" aria-label="CodeBitByBit — Learn, Build, Launch" className="inline-block">
-                <img src={wordmark} alt="CodeBitByBit — Learn, Build, Launch" loading="lazy" className="h-28 w-auto rounded-2xl" />
-              </a>
-              <p className="mt-3 max-w-sm text-sm leading-6 text-white/65">
-                Learn | Build | Launch — Odia re AI sikha, real apps build & monetise kara.
-              </p>
-            </div>
-            <nav className="grid grid-cols-2 gap-x-10 gap-y-3 text-sm font-semibold">
-              <a href={BOOTCAMP_PATH} className="text-amber-300">FREE AI Bootcamp</a>
-              <a href={CHECKOUT} target="_blank" rel="noopener" className="text-amber-300">Enroll Paid (₹999) ↗</a>
-              <a href={PROFILE} target="_blank" rel="noopener" className="text-white/80 hover:text-white">Mentor Profile ↗</a>
-              <a href={NEXO} target="_blank" rel="noopener" className="text-white/80 hover:text-white">NexoPlayer ↗</a>
-              <a href={KATHAA} target="_blank" rel="noopener" className="text-white/80 hover:text-white">Kathaa.app ↗</a>
-              <a href={CHANNEL} target="_blank" rel="noopener" className="text-emerald-300">WhatsApp Channel ↗</a>
-              <a href={FB} target="_blank" rel="noopener" className="text-sky-300">Facebook Page ↗</a>
-            </nav>
-          </div>
-          <div className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-white/50 sm:flex-row sm:justify-between">
-            <span>© CodeBitByBit • Full Stack AI App Developer Bootcamp</span>
-            <span>Access & onboarding details sent to your email after payment verification.</span>
-          </div>
-        </div>
-      </footer>
-
-      {/* STICKY MOBILE CTA */}
-      <div
-        data-track-area="sticky_mobile_cta"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0b1020]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur sm:hidden"
-      >
-        <div className="flex gap-2">
-          <a
-            href={CHECKOUT}
-            target="_blank"
-            rel="noopener"
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-4 py-3.5 text-[15px] font-extrabold text-white"
-          >
-            Enroll in Paid Bootcamp ₹999 <ArrowRight size={18} />
-          </a>
-          <a
-            href={CHANNEL}
-            target="_blank"
-            rel="noopener"
-            aria-label="Join WhatsApp Channel"
-            className="grid w-12 place-items-center rounded-full bg-[#18a34a] text-white"
-          >
-            <MessageCircle size={22} />
-          </a>
-        </div>
-        <p className="mt-1.5 text-center text-[11px] font-semibold text-white/60">
-          Details sent via email after payment verification
-        </p>
-      </div>
-    </div>
-  );
+  </div>;
 }

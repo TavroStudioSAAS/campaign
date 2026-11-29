@@ -60,10 +60,29 @@ const routes = [
       offers: { "@type": "Offer", price: "999", priceCurrency: "INR", availability: "https://schema.org/InStock" },
     },
   },
+  {
+    path: "/ai-bootcamp-299",
+    out: "ai-bootcamp-299/index.html",
+    title: "AI App Development Course in Odia | CodeBitByBit",
+    desc: "Learn AI-assisted mobile app development in Odia through a practical StoryVerse project using ChatGPT, Google Antigravity, Flutter, Firebase and Razorpay test integration.",
+    url: `${SITE}/ai-bootcamp-299`,
+    image: `${SITE}/og-ai-app-course.jpg`,
+    ld: {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: "AI Mobile App Development with AI Coding Agents — Odia Bootcamp",
+      description: "Learn AI-assisted mobile app development in Odia through a practical StoryVerse project using ChatGPT, Google Antigravity, Flutter, Firebase and Razorpay test integration.",
+      url: `${SITE}/ai-bootcamp-299`,
+      inLanguage: ["or", "en"],
+      provider: { "@type": "Organization", name: "CodeBitByBit", sameAs: SAME_AS },
+      timeRequired: "PT1H12M34S",
+      offers: { "@type": "Offer", price: "299", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+    },
+  },
 ];
 
-function setMeta(html, { title, desc, url, ld }) {
-  return html
+function setMeta(html, { title, desc, url, ld, image }) {
+  const updated = html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${desc}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
@@ -72,6 +91,10 @@ function setMeta(html, { title, desc, url, ld }) {
     .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${desc}$2`)
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${title}$2`)
     .replace(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify(ld)}$2`);
+  if (!image) return updated;
+  return updated
+    .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
+    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`);
 }
 
 const { render } = await import(pathToFileURL(join(root, "dist-ssr/entry-server.js")).href);

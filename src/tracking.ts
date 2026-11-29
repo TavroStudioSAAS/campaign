@@ -9,7 +9,10 @@ declare global {
 
 const META_STANDARD_EVENTS: Record<string, string> = {
   registration_form_click: "Lead",
+  registration_form_submit: "Lead",
+  lead_checkout_redirect: "InitiateCheckout",
   whatsapp_channel_click: "Lead",
+  whatsapp_direct_message_click: "Lead",
   whatsapp_group_click: "Lead",
   qissa_pack_click: "InitiateCheckout",
   watch_free_workshop_click: "ViewContent",
@@ -34,9 +37,11 @@ export function track(event: string, params: Record<string, unknown> = {}) {
 
 const rules: { match: (url: URL) => boolean; event: string; params?: Record<string, unknown> }[] = [
   { match: u => u.origin === location.origin && u.hash === "#watch-free-workshop", event: "watch_free_workshop_click", params: { content_name: "Free Odia AI Workshop" } },
+  { match: u => u.origin === location.origin && u.hash === "#free-session", event: "watch_free_workshop_click", params: { content_name: "Free Odia AI Session" } },
   { match: u => u.origin === location.origin && u.pathname.replace(/\/+$/, "") === "/full-stack-ai-bootcamp", event: "explore_paid_bootcamp_click", params: { content_name: "Full Stack AI Bootcamp", value: 999, currency: "INR" } },
   { match: u => u.hostname === "forms.gle" || u.hostname === "docs.google.com", event: "registration_form_click" },
   { match: u => u.hostname.endsWith("whatsapp.com") && u.pathname.startsWith("/channel"), event: "whatsapp_channel_click" },
+  { match: u => u.hostname === "wa.me", event: "whatsapp_direct_message_click" },
   { match: u => u.hostname.endsWith("facebook.com"), event: "facebook_page_click" },
   { match: u => u.hostname === "chat.whatsapp.com", event: "whatsapp_group_click" },
   { match: u => u.hostname === "rzp.io" && u.pathname.includes("gi2dk7aW"), event: "fullstack_bootcamp_checkout_click", params: { value: 999, currency: "INR" } },
