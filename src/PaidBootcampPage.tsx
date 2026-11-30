@@ -73,6 +73,8 @@ export default function PaidBootcampPage() {
   const [selectedOrder, setSelectedOrder] = useState<number>(1);
   const [lessonsLoading, setLessonsLoading] = useState(true);
   const [lessonsError, setLessonsError] = useState("");
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [videoError, setVideoError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,11 +90,14 @@ export default function PaidBootcampPage() {
         setSelectedOrder(freeLessons[0].order);
       })
       .catch(error => {
-        if (error.name !== "AbortError") setLessonsError("Preview stream unavailable — tap WhatsApp or refresh to retry.");
+        if (error.name !== "AbortError") {
+          console.error("Could not load free course previews", error);
+          setLessonsError("Free previews couldn't load. Check your connection and try again.");
+        }
       })
       .finally(() => { if (!controller.signal.aborted) setLessonsLoading(false); });
     return () => controller.abort();
-  }, []);
+  }, [retryAttempt]);
 
   useEffect(() => {
     const scriptId = "razorpay-embed-btn-js";
@@ -113,7 +118,7 @@ export default function PaidBootcampPage() {
   const shareUrl = typeof window !== "undefined" ? window.location.href : "https://campaign.codebitbybit.com/ai-bootcamp-299";
 
   async function shareCourse() {
-    const shareData = { title: "AI App Development Course in Odia — ₹299", text: "Learn to build a mobile app with AI, step by step in Odia + English.", url: shareUrl };
+    const shareData = { title: "Build an Android App with AI in Odia — ₹299", text: "Plan and build the StoryVerse Flutter app through 16 practical lessons in Odia + English.", url: shareUrl };
     if (navigator.share) {
       try { await navigator.share(shareData); } catch { /* User may cancel the share sheet. */ }
     } else if (navigator.clipboard) {
@@ -158,13 +163,13 @@ export default function PaidBootcampPage() {
               <Sparkles size={14} /> Odia + English · First 4 Lessons Free
             </span>
             <h1 className="font-display mt-5 text-[clamp(2.1rem,7vw,3.85rem)] font-extrabold leading-[1.04] tracking-tight">
-              Go From Zero Code to a Real <span className="text-amber-300">Working Mobile App</span> With AI.
+              Build a Real Android App with AI, <span className="text-amber-300">Step by Step in Odia.</span>
             </h1>
             <p lang="or" className="font-odia mt-4 text-lg font-bold leading-8 text-amber-200/95 sm:text-xl">
               AI ସାହାଯ୍ୟରେ ନିଜର Mobile App କିପରି ତିଆରି ହୁଏ — Step-by-Step ଓଡ଼ିଆରେ ଶିଖନ୍ତୁ!
             </p>
             <p className="mt-3 max-w-xl text-base leading-7 text-white/80">
-              Build <strong className="text-white">StoryVerse</strong> — an e-book and story shopping app — through 16 practical modules using ChatGPT, Google Antigravity, Flutter, Firebase and Razorpay test mode. <strong className="text-emerald-300">Watch Modules 01–04 free</strong> before you enroll.
+              Plan and build <strong className="text-white">StoryVerse</strong>, a Flutter story-shopping app, through 16 practical lessons in Odia + English. Learn with ChatGPT, Google Antigravity, Firebase and Razorpay test mode. <strong className="text-emerald-300">Watch the first four lessons free.</strong>
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5 text-xs font-bold text-white/85">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 text-emerald-300"><Check size={14} /> 4 Free Preview Videos</span>
@@ -180,7 +185,7 @@ export default function PaidBootcampPage() {
               </a>
             </div>
             <p className="mt-3 flex items-center gap-2 text-xs text-white/60">
-              <ShieldCheck size={15} className="text-emerald-300" /> Save 70% today (MRP ₹999) · Instant portal access via your email
+              <ShieldCheck size={15} className="text-emerald-300" /> ₹299 course price · ₹999 listed price · 16 lessons with project assets
             </p>
             <button type="button" onClick={shareCourse} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white/80 hover:border-emerald-300/50 hover:text-white"><Share2 size={16} /> Share this course</button>
           </div>
@@ -193,7 +198,7 @@ export default function PaidBootcampPage() {
               </span>
               <span className="shrink-0 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300">FREE</span>
             </div>
-            <div className="aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
               {selectedLesson ? (
                 <video
                   key={selectedLesson.id}
@@ -203,8 +208,8 @@ export default function PaidBootcampPage() {
                   poster={storyverse}
                   className="h-full w-full"
                   src={selectedLesson.playbackUrl}
-                  onError={() => setLessonsError(`Lesson ${String(selectedLesson.order).padStart(2, "0")} could not be played. Try another preview or refresh the page.`)}
-                  onLoadedData={() => setLessonsError("")}
+                  onError={() => setVideoError("This lesson video couldn't play. Try another preview or reload the page.")}
+                  onLoadedData={() => setVideoError("")}
                 >
                   Your browser does not support HTML video.
                 </video>
@@ -216,10 +221,24 @@ export default function PaidBootcampPage() {
                       <Play size={20} fill="currentColor" />
                     </span>
                     <p className="text-sm font-bold text-white" role={lessonsError ? "alert" : "status"}>
-                      {lessonsLoading ? "Loading free preview stream…" : lessonsError}
+                      {lessonsLoading ? "Loading free preview…" : lessonsError}
                     </p>
+                    {!lessonsLoading && lessonsError && (
+                      <button
+                        type="button"
+                        onClick={() => { setLessonsError(""); setLessonsLoading(true); setRetryAttempt(attempt => attempt + 1); }}
+                        className="mt-3 rounded-full bg-amber-300 px-4 py-2 text-xs font-extrabold text-[#211500]"
+                      >
+                        Retry preview
+                      </button>
+                    )}
                   </div>
                 </div>
+              )}
+              {selectedLesson && videoError && (
+                <p role="alert" className="absolute inset-x-3 bottom-3 rounded-lg bg-black/80 px-3 py-2 text-center text-sm font-bold text-white">
+                  {videoError}
+                </p>
               )}
             </div>
             <p className="mt-2.5 truncate px-1 text-sm font-bold text-white">
@@ -257,7 +276,7 @@ export default function PaidBootcampPage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">Why This ₹299 Workshop?</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">Built for People Who Want to Ship, Not Just Watch</h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--muted)]">No fluff, no paid AI subscriptions required — just the exact workflow from blank folder to working Android app.</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">A practical beginner path from setting up your tools to building and testing a Flutter Android app with AI assistance.</p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {whoCards.map(c => (
@@ -302,7 +321,7 @@ export default function PaidBootcampPage() {
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold uppercase tracking-widest text-orange-700">Enrolled-Only Bonus Pack</p>
               <h3 className="font-display mt-1 text-2xl font-extrabold text-[var(--ink)]">📦 StoryVerse Project Assets (<code>storyverse_assets.zip</code>)</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Downloadable UI designs, curated story covers, and starter project files used in the build — unlocked automatically inside your course portal after ₹299 enrollment.</p>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Downloadable UI designs, story covers and starter files used in the lessons. Available with the full course after your payment is confirmed.</p>
             </div>
             <a href="#price" className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20">
               Unlock Assets &amp; All 16 Lessons — ₹299 <ArrowRight size={16} />
@@ -317,7 +336,7 @@ export default function PaidBootcampPage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">16 Step-By-Step Video Lessons</p>
             <h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">Complete Workshop Curriculum</h2>
-            <p className="mt-3 text-sm text-white/70">Lessons 01–04 are free to watch right now in the hero player above. Lessons 05–16 unlock with ₹299 enrollment.</p>
+            <p className="mt-3 text-sm text-white/70">Preview lessons 01–04 in the player above. The remaining 12 lessons and project assets are included with the ₹299 course.</p>
           </div>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2">
             {ALL_LESSONS.map(lesson => (
@@ -365,7 +384,7 @@ export default function PaidBootcampPage() {
             </details>
             <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
               <summary className="cursor-pointer font-bold">Do I need paid AI subscriptions to follow along?</summary>
-              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">No. Lessons 05 and 08 specifically show the free tech stack — free-tier AI prompts, Firebase, Netlify, and Razorpay test mode.</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">The lessons demonstrate free-tier options for AI prompts, Firebase, Netlify and Razorpay test mode. Each service may have usage limits or change its free plan.</p>
             </details>
             <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
               <summary className="cursor-pointer font-bold">Can I watch the first 4 lessons before paying ₹299?</summary>
@@ -373,7 +392,7 @@ export default function PaidBootcampPage() {
             </details>
             <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
               <summary className="cursor-pointer font-bold">How do I get Lessons 05–16 and storyverse_assets.zip?</summary>
-              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">Pay via Razorpay below using your email. Course access and <code>storyverse_assets.zip</code> unlock inside your portal for that email.</p>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">After payment is confirmed, use the same email at checkout and in your course portal. If access does not appear, contact us on WhatsApp.</p>
             </details>
           </div>
         </div>
@@ -396,14 +415,14 @@ export default function PaidBootcampPage() {
       <section id="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
         <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/30 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">Instant Portal Access · Save 70%</p>
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">One-time payment · Course access after confirmation</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold">Unlock All 16 Lessons + StoryVerse Assets</h2>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
               <span>✓ 16 HD Lessons</span>
               <span>✓ storyverse_assets.zip</span>
               <span>✓ Odia + English</span>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use your active email at Razorpay checkout to receive portal access. Complete the modules at your own pace. When you finish, you can message us on WhatsApp for a completion follow-up or help. WhatsApp is optional.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use the same active email at Razorpay checkout and in your course portal so your enrollment can be matched. Study at your own pace; WhatsApp support is optional.</p>
           </div>
           <div className="flex flex-col items-center gap-3">
             <div className="text-center">
