@@ -6,7 +6,10 @@ import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play,
 import { BOOTCAMP_PATH, FULLSTACK_PATH } from "./routes";
 import { FREE_LESSON_WHATSAPP } from "./contact";
 
-const PREVIEW_LESSONS_API = "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
+const PREVIEW_LESSONS_API =
+  typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:5007/api/public/courses/odia-299-workshop/preview-lesson"
+    : "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
 const RAZORPAY_299_PAGE = "https://pages.razorpay.com/pl_U5wUSi9LhtianG/view";
 const RAZORPAY_299_DIRECT = "https://rzp.io/rzp/R7lixWwg";
 
