@@ -19,6 +19,7 @@ const META_STANDARD_EVENTS: Record<string, string> = {
   explore_paid_bootcamp_click: "ViewContent",
   youtube_workshop_play: "ViewContent",
   fullstack_bootcamp_checkout_click: "InitiateCheckout",
+  ai_bootcamp_299_checkout_click: "InitiateCheckout",
 };
 
 export function track(event: string, params: Record<string, unknown> = {}) {
@@ -45,6 +46,7 @@ const rules: { match: (url: URL) => boolean; event: string; params?: Record<stri
   { match: u => u.hostname.endsWith("facebook.com"), event: "facebook_page_click" },
   { match: u => u.hostname === "chat.whatsapp.com", event: "whatsapp_group_click" },
   { match: u => u.hostname === "rzp.io" && u.pathname.includes("gi2dk7aW"), event: "fullstack_bootcamp_checkout_click", params: { value: 999, currency: "INR" } },
+  { match: u => (u.hostname === "rzp.io" && u.pathname.includes("R7lixWwg")) || (u.hostname === "pages.razorpay.com" && u.pathname.includes("pl_U5wUSi9LhtianG")), event: "ai_bootcamp_299_checkout_click", params: { content_name: "Build an Android App with AI in Odia", value: 299, currency: "INR" } },
   { match: u => u.origin === location.origin && u.hash === "#full-programme", event: "course_offer_click", params: { course: "full_stack_ai_bootcamp", price: 999 } },
   { match: u => u.hostname === "rzp.io" || u.hostname.endsWith("razorpay.com"), event: "razorpay_checkout_click" },
 ];

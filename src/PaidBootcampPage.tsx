@@ -5,12 +5,12 @@ import storyverse from "./assets/img/storyverse-screens.jpg";
 import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play, ShieldCheck, Sparkles, Share2 } from "lucide-react";
 import { BOOTCAMP_PATH, FULLSTACK_PATH } from "./routes";
 import { FREE_LESSON_WHATSAPP } from "./contact";
+import { track } from "./tracking";
 
 const PREVIEW_LESSONS_API =
   typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
     ? "http://localhost:5007/api/public/courses/odia-299-workshop/preview-lesson"
     : "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
-const RAZORPAY_299_PAGE = "https://pages.razorpay.com/pl_U5wUSi9LhtianG/view";
 const RAZORPAY_299_DIRECT = "https://rzp.io/rzp/R7lixWwg";
 
 type PreviewLesson = { id: string; order: number; title: string; duration: number; playbackUrl: string };
@@ -99,20 +99,6 @@ export default function PaidBootcampPage() {
     return () => controller.abort();
   }, [retryAttempt]);
 
-  useEffect(() => {
-    const scriptId = "razorpay-embed-btn-js";
-    if (!document.getElementById(scriptId)) {
-      const script = document.createElement("script");
-      script.defer = true;
-      script.id = scriptId;
-      script.src = "https://cdn.razorpay.com/static/embed_btn/bundle.js";
-      document.body.appendChild(script);
-    } else {
-      const razorpay = (window as Window & { __rzp__?: { init?: () => void } }).__rzp__;
-      razorpay?.init?.();
-    }
-  }, []);
-
   const selectedLesson = lessons.find(l => l.order === selectedOrder) || null;
   const activeMeta = ALL_LESSONS.find(l => l.order === selectedOrder) || ALL_LESSONS[0];
   const shareUrl = typeof window !== "undefined" ? window.location.href : "https://campaign.codebitbybit.com/ai-bootcamp-299";
@@ -129,15 +115,24 @@ export default function PaidBootcampPage() {
 
   function pickLesson(order: number, isFree: boolean) {
     if (!isFree) {
-      document.getElementById("price")?.scrollIntoView({ behavior: "smooth" });
+      track("ai_bootcamp_299_checkout_click", {
+        link_url: RAZORPAY_299_DIRECT,
+        link_text: `Lesson ${String(order).padStart(2, "0")} — ₹299`,
+        link_area: "curriculum",
+        content_name: "Build an Android App with AI in Odia",
+        value: 299,
+        currency: "INR",
+      });
+      window.location.assign(RAZORPAY_299_DIRECT);
       return;
     }
+    setVideoError("");
     setSelectedOrder(order);
     document.getElementById("hero-player")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  return <div className="min-h-screen overflow-x-clip bg-[#0b1020] text-white" style={{ paddingTop: "var(--safe-area-inset-top)" }}>
-    <header className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur" style={{ top: "var(--safe-area-inset-top)" }}>
+  return <div data-safe-area-inset-root className="min-h-screen overflow-x-clip bg-[#0b1020] text-white" style={{ paddingTop: "var(--safe-area-inset-top)" }}>
+    <header data-track-area="header" className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur" style={{ top: "var(--safe-area-inset-top)" }}>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="/" className="flex items-center gap-2">
           <img src={logo} alt="CodeBitByBit" className="h-9 w-9 rounded-xl" />
@@ -148,7 +143,7 @@ export default function PaidBootcampPage() {
           <a href="#curriculum" className="hover:text-amber-300">16-Lesson Syllabus</a>
           <a href="#assets" className="hover:text-amber-300">StoryVerse Assets</a>
         </nav>
-        <a href="#price" className="rounded-full bg-[#ff6b1a] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/30">
+        <a href={RAZORPAY_299_DIRECT} className="rounded-full bg-[#ff6b1a] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/30 transition hover:-translate-y-0.5">
           Enroll — ₹299 <span className="ml-1 text-xs line-through opacity-75">₹999</span>
         </a>
       </div>
@@ -156,7 +151,7 @@ export default function PaidBootcampPage() {
 
     <main>
       {/* HERO WITH EMBEDDED FREE LESSON VIDEO PREVIEW */}
-      <section className="hero-bg border-b border-white/10">
+      <section data-track-area="hero" className="hero-bg border-b border-white/10">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_.98fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#211500]">
@@ -177,7 +172,7 @@ export default function PaidBootcampPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><Package size={14} className="text-amber-300" /> Includes storyverse_assets.zip</span>
             </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <a href="#price" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
+              <a href={RAZORPAY_299_DIRECT} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
                 Unlock All 16 Lessons — ₹299 <span className="text-xs line-through opacity-75">₹999</span> <ArrowRight size={17} />
               </a>
               <a href="#curriculum" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-bold text-white hover:bg-white/10">
@@ -317,13 +312,13 @@ export default function PaidBootcampPage() {
           </div>
 
           {/* STORYVERSE ASSETS HIGHLIGHT BOX */}
-          <div id="assets" className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-[1.6rem] border border-orange-300/60 bg-[#fff7ed] p-6 sm:p-8">
+          <div id="assets" data-track-area="assets" className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-[1.6rem] border border-orange-300/60 bg-[#fff7ed] p-6 sm:p-8">
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold uppercase tracking-widest text-orange-700">Enrolled-Only Bonus Pack</p>
               <h3 className="font-display mt-1 text-2xl font-extrabold text-[var(--ink)]">📦 StoryVerse Project Assets (<code>storyverse_assets.zip</code>)</h3>
               <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Downloadable UI designs, story covers and starter files used in the lessons. Available with the full course after your payment is confirmed.</p>
             </div>
-            <a href="#price" className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20">
+            <a href={RAZORPAY_299_DIRECT} className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5">
               Unlock Assets &amp; All 16 Lessons — ₹299 <ArrowRight size={16} />
             </a>
           </div>
@@ -412,7 +407,7 @@ export default function PaidBootcampPage() {
       </section>
 
       {/* CHECKOUT CTA */}
-      <section id="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
+      <section id="price" data-track-area="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
         <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/30 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_auto]">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">One-time payment · Course access after confirmation</p>
@@ -429,9 +424,8 @@ export default function PaidBootcampPage() {
               <span className="font-display text-5xl font-extrabold text-amber-300">₹299</span>
               <span className="ml-2 text-xl font-bold text-white/45 line-through">₹999</span>
             </div>
-            <div className="razorpay-embed-btn" data-url={RAZORPAY_299_PAGE} data-text="Pay ₹299 Now" data-color="#FF6B1A" data-size="large" />
-            <a href={RAZORPAY_299_DIRECT} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 underline">
-              Or open direct Razorpay ₹299 link ↗
+            <a href={RAZORPAY_299_DIRECT} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-7 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
+              Pay ₹299 Now <ArrowRight size={18} />
             </a>
             <a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white/80 hover:text-white">
               <MessageCircle size={15} /> Questions? Ask on WhatsApp
