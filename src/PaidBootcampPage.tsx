@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import logo from "./assets/img/codebitbybit-logo.png";
 import mentor from "./assets/img/mentor.webp";
 import storyverse from "./assets/img/storyverse-screens.jpg";
-import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play, ShieldCheck, Sparkles, Share2 } from "lucide-react";
 import { BOOTCAMP_PATH, FULLSTACK_PATH } from "./routes";
 import { FREE_LESSON_WHATSAPP } from "./contact";
 
@@ -110,6 +110,17 @@ export default function PaidBootcampPage() {
 
   const selectedLesson = lessons.find(l => l.order === selectedOrder) || null;
   const activeMeta = ALL_LESSONS.find(l => l.order === selectedOrder) || ALL_LESSONS[0];
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "https://campaign.codebitbybit.com/ai-bootcamp-299";
+
+  async function shareCourse() {
+    const shareData = { title: "AI App Development Course in Odia — ₹299", text: "Learn to build a mobile app with AI, step by step in Odia + English.", url: shareUrl };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch { /* User may cancel the share sheet. */ }
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareUrl);
+      window.alert("Course link copied. You can paste it into WhatsApp.");
+    }
+  }
 
   function pickLesson(order: number, isFree: boolean) {
     if (!isFree) {
@@ -153,7 +164,7 @@ export default function PaidBootcampPage() {
               AI ସାହାଯ୍ୟରେ ନିଜର Mobile App କିପରି ତିଆରି ହୁଏ — Step-by-Step ଓଡ଼ିଆରେ ଶିଖନ୍ତୁ!
             </p>
             <p className="mt-3 max-w-xl text-base leading-7 text-white/80">
-              Stop watching random 10-minute AI clips that never ship. Follow all 16 practical lessons to build <strong className="text-white">StoryVerse</strong> — an e-book &amp; story shopping app with ChatGPT, Google Antigravity, Flutter, Firebase &amp; Razorpay. <strong className="text-emerald-300">Watch Lessons 01–04 free right here</strong> before you spend ₹1.
+              Build <strong className="text-white">StoryVerse</strong> — an e-book and story shopping app — through 16 practical modules using ChatGPT, Google Antigravity, Flutter, Firebase and Razorpay test mode. <strong className="text-emerald-300">Watch Modules 01–04 free</strong> before you enroll.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5 text-xs font-bold text-white/85">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 text-emerald-300"><Check size={14} /> 4 Free Preview Videos</span>
@@ -171,6 +182,7 @@ export default function PaidBootcampPage() {
             <p className="mt-3 flex items-center gap-2 text-xs text-white/60">
               <ShieldCheck size={15} className="text-emerald-300" /> Save 70% today (MRP ₹999) · Instant portal access via your email
             </p>
+            <button type="button" onClick={shareCourse} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white/80 hover:border-emerald-300/50 hover:text-white"><Share2 size={16} /> Share this course</button>
           </div>
 
           {/* LIVE VIDEO PREVIEW PLAYER IN HERO */}
@@ -191,6 +203,8 @@ export default function PaidBootcampPage() {
                   poster={storyverse}
                   className="h-full w-full"
                   src={selectedLesson.playbackUrl}
+                  onError={() => setLessonsError(`Lesson ${String(selectedLesson.order).padStart(2, "0")} could not be played. Try another preview or refresh the page.`)}
+                  onLoadedData={() => setLessonsError("")}
                 >
                   Your browser does not support HTML video.
                 </video>
@@ -214,16 +228,18 @@ export default function PaidBootcampPage() {
             <div className="mt-3 grid grid-cols-4 gap-2">
               {ALL_LESSONS.slice(0, 4).map(l => {
                 const active = selectedOrder === l.order;
+                const available = lessons.some(lesson => lesson.order === l.order);
                 return (
                   <button
                     key={l.order}
                     type="button"
-                    onClick={() => setSelectedOrder(l.order)}
+                    onClick={() => pickLesson(l.order, true)}
+                    disabled={!available}
                     className={`rounded-xl border px-2.5 py-2 text-left transition ${
                       active
                         ? "border-amber-300 bg-amber-300/15 text-amber-200"
                         : "border-white/10 bg-white/[.04] text-white/75 hover:border-amber-300/40"
-                    }`}
+                    } ${!available ? "cursor-not-allowed opacity-45" : ""}`}
                   >
                     <span className="block text-[11px] font-extrabold">Lesson 0{l.order}</span>
                     <span className="block text-[10px] opacity-75">{formatDuration(l.duration)}</span>
@@ -387,7 +403,7 @@ export default function PaidBootcampPage() {
               <span>✓ storyverse_assets.zip</span>
               <span>✓ Odia + English</span>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use your active email at Razorpay checkout — your course portal and project assets link directly to your email.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use your active email at Razorpay checkout to receive portal access. Complete the modules at your own pace. When you finish, you can message us on WhatsApp for a completion follow-up or help. WhatsApp is optional.</p>
           </div>
           <div className="flex flex-col items-center gap-3">
             <div className="text-center">
@@ -400,6 +416,9 @@ export default function PaidBootcampPage() {
             </a>
             <a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white/80 hover:text-white">
               <MessageCircle size={15} /> Questions? Ask on WhatsApp
+            </a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`Check out this ₹299 AI app development course in Odia: ${shareUrl}`)}`} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-5 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-400/20">
+              <Share2 size={15} /> Share on WhatsApp
             </a>
           </div>
         </div>
