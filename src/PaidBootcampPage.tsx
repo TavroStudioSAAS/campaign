@@ -1,67 +1,412 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import logo from "./assets/img/codebitbybit-logo.png";
 import mentor from "./assets/img/mentor.webp";
 import storyverse from "./assets/img/storyverse-screens.jpg";
-import PlyrYoutubePlayer from "./PlyrYoutubePlayer";
-import { ArrowRight, BookOpen, Check, Clock, MessageCircle, Play, ShieldCheck } from "lucide-react";
-import { BOOTCAMP_PATH } from "./routes";
-import { FREE_LESSON_WHATSAPP, PAID_299_WHATSAPP } from "./contact";
-import LeadCaptureForm from "./LeadCaptureForm";
+import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play, ShieldCheck, Sparkles } from "lucide-react";
+import { BOOTCAMP_PATH, FULLSTACK_PATH } from "./routes";
+import { FREE_LESSON_WHATSAPP } from "./contact";
 
-const VIDEO_ID = "yCNGgr1f63U";
-const CHECKOUT_299 = "https://rzp.io/rzp/R7lixWwg";
-const chapters = [
-  ["01", "00:00", 0, "Welcome & Bootcamp Overview"],
-  ["02", "00:23", 23, "Setting Up AI Coding IDEs"],
-  ["03", "04:26", 266, "StoryVerse App Concept & User Flow"],
-  ["04", "06:44", 404, "UI Designs & Asset Organization"],
-  ["05", "09:20", 560, "Essential Tools & Technology Stack"],
-  ["06", "13:40", 820, "Generating the App Blueprint Using ChatGPT"],
-  ["07", "16:26", 986, "Flutter & Cross-Platform Development Basics"],
-  ["08", "22:17", 1337, "Project Setup & Free-Tier Prompt Optimization"],
-  ["09", "28:00", 1680, "Building the App with Google Antigravity"],
-  ["10", "30:16", 1816, "Android Emulator Setup with Genymotion"],
-  ["11", "37:40", 2260, "Firebase Project & Database Setup"],
-  ["12", "44:26", 2666, "Flutter Folder Structure & Assets"],
-  ["13", "47:20", 2840, "Backend & Razorpay Test Integration"],
-  ["14", "50:25", 3025, "Automated Testing & Debugging"],
-  ["15", "56:30", 3390, "Final StoryVerse App Walkthrough & Next Steps"],
-] as const;
+const PREVIEW_LESSONS_API = "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
+const RAZORPAY_299_PAGE = "https://pages.razorpay.com/pl_U5wUSi9LhtianG/view";
+const RAZORPAY_299_DIRECT = "https://rzp.io/rzp/R7lixWwg";
 
-const takeaways = [
-  "Use ChatGPT to plan an app and produce a build blueprint.",
-  "Explore AI coding agents, including Google Antigravity, Cursor and Codex.",
-  "See Flutter cross-platform development basics and Android emulator setup.",
-  "Follow Firebase project and database setup in the demonstration.",
-  "See a Razorpay test-mode checkout flow, automated testing and debugging.",
-  "Watch the StoryVerse e-book and story shopping app walkthrough.",
+type PreviewLesson = { id: string; order: number; title: string; duration: number; playbackUrl: string };
+type PreviewResponse = { success: boolean; title?: string; freeLessonCount?: number; lessons?: PreviewLesson[] };
+
+const ALL_LESSONS: Array<{ order: number; title: string; duration: number; free: boolean }> = [
+  { order: 1, title: "Welcome & AI App Bootcamp Overview", duration: 23, free: true },
+  { order: 2, title: "Setup VS Code & Google Antigravity IDE", duration: 243, free: true },
+  { order: 3, title: "StoryVerse App Concept & User Flow", duration: 138, free: true },
+  { order: 4, title: "Preparing UI Designs & Image Assets", duration: 156, free: true },
+  { order: 5, title: "Free Tech Stack: Firebase, Netlify & Razorpay", duration: 260, free: false },
+  { order: 6, title: "Generating the App Blueprint With ChatGPT", duration: 166, free: false },
+  { order: 7, title: "Flutter & Google AI Studio Alternatives", duration: 351, free: false },
+  { order: 8, title: "VS Code Workspace & Free-Tier Prompt Setup", duration: 343, free: false },
+  { order: 9, title: "Building the App With Google Antigravity", duration: 136, free: false },
+  { order: 10, title: "Android Emulator Setup With Genymotion", duration: 444, free: false },
+  { order: 11, title: "Firebase Project & Database Setup", duration: 406, free: false },
+  { order: 12, title: "Flutter Folder Structure & App Assets", duration: 174, free: false },
+  { order: 13, title: "Backend & Razorpay Payment Integration", duration: 185, free: false },
+  { order: 14, title: "Automated Build Testing & Error Fixing", duration: 365, free: false },
+  { order: 15, title: "Completed StoryVerse App Live Demo", duration: 400, free: false },
+  { order: 16, title: "Next Workshop & Full Bootcamp Details", duration: 580, free: false },
 ];
 
-function WhatsAppLink({ message = false, className = "" }: { message?: boolean; className?: string }) {
-  const href = message ? FREE_LESSON_WHATSAPP : "#purchase-form";
-  return <a href={href} target={message ? "_blank" : undefined} rel={message ? "noopener" : undefined} className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5 ${className}`}><MessageCircle size={18} />{message ? "Ask for the free lesson" : "Register and pay ₹299"}<ArrowRight size={17} /></a>;
+const takeaways = [
+  "Turn an app idea into a structured screen-by-screen blueprint using ChatGPT.",
+  "Set up VS Code + Google Antigravity IDE with a free-tier AI prompt workflow.",
+  "Run and test your Flutter Android app live inside Genymotion Emulator.",
+  "Connect a real Firebase project and database without backend guesswork.",
+  "Integrate Razorpay test-mode checkout plus automated build testing & error fixing.",
+  "Download storyverse_assets.zip — all UI designs, story graphics & starter assets.",
+];
+
+const whoCards = [
+  {
+    tag: "Students & Beginners",
+    title: "Never Built an App Before?",
+    desc: "Start from tool setup in Lesson 02 and learn in clear Odia how AI coding agents generate, connect, and debug real Flutter code.",
+  },
+  {
+    tag: "Creators & Side-Hustlers",
+    title: "Want Your Own Digital App?",
+    desc: "Reuse the StoryVerse e-book & story store architecture, Firebase setup, and included storyverse_assets.zip pack.",
+  },
+  {
+    tag: "Developers & Builders",
+    title: "Switching to AI Coding Agents?",
+    desc: "See how ChatGPT, VS Code, Google Antigravity, Genymotion emulator, and automated error-fixing work together end-to-end.",
+  },
+];
+
+function formatDuration(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export default function PaidBootcampPage() {
+  const [lessons, setLessons] = useState<PreviewLesson[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<number>(1);
+  const [lessonsLoading, setLessonsLoading] = useState(true);
+  const [lessonsError, setLessonsError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(PREVIEW_LESSONS_API, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error(`The lesson service returned ${response.status}.`);
+        return await response.json() as PreviewResponse;
+      })
+      .then(data => {
+        const freeLessons = (data.lessons ?? []).filter(lesson => lesson.order >= 1 && lesson.order <= 4 && lesson.playbackUrl).sort((a, b) => a.order - b.order);
+        if (!data.success || freeLessons.length === 0) throw new Error("Free lessons are temporarily unavailable.");
+        setLessons(freeLessons);
+        setSelectedOrder(freeLessons[0].order);
+      })
+      .catch(error => {
+        if (error.name !== "AbortError") setLessonsError("Preview stream unavailable — tap WhatsApp or refresh to retry.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLessonsLoading(false); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const scriptId = "razorpay-embed-btn-js";
+    if (!document.getElementById(scriptId)) {
+      const script = document.createElement("script");
+      script.defer = true;
+      script.id = scriptId;
+      script.src = "https://cdn.razorpay.com/static/embed_btn/bundle.js";
+      document.body.appendChild(script);
+    } else {
+      const razorpay = (window as Window & { __rzp__?: { init?: () => void } }).__rzp__;
+      razorpay?.init?.();
+    }
+  }, []);
+
+  const selectedLesson = lessons.find(l => l.order === selectedOrder) || null;
+  const activeMeta = ALL_LESSONS.find(l => l.order === selectedOrder) || ALL_LESSONS[0];
+
+  function pickLesson(order: number, isFree: boolean) {
+    if (!isFree) {
+      document.getElementById("price")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    setSelectedOrder(order);
+    document.getElementById("hero-player")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return <div className="min-h-screen overflow-x-clip bg-[#0b1020] text-white" style={{ paddingTop: "var(--safe-area-inset-top)" }}>
-    <header className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur" style={{ top: "var(--safe-area-inset-top)" }}><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6"><a href="/" className="flex items-center gap-2"><img src={logo} alt="CodeBitByBit" className="h-9 w-9 rounded-xl" /><span className="font-display text-lg font-extrabold">CodeBitByBit</span></a><a href="#price" className="rounded-full bg-amber-300 px-4 py-2.5 text-sm font-extrabold text-[#211500]">Workshop ₹299</a></div></header>
+    <header className="sticky z-40 border-b border-white/10 bg-[#0b1020]/95 backdrop-blur" style={{ top: "var(--safe-area-inset-top)" }}>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <a href="/" className="flex items-center gap-2">
+          <img src={logo} alt="CodeBitByBit" className="h-9 w-9 rounded-xl" />
+          <span className="font-display text-lg font-extrabold">CodeBitByBit</span>
+        </a>
+        <nav className="hidden items-center gap-5 text-sm font-semibold text-white/75 md:flex">
+          <a href="#hero-player" className="hover:text-amber-300">4 Free Lessons</a>
+          <a href="#curriculum" className="hover:text-amber-300">16-Lesson Syllabus</a>
+          <a href="#assets" className="hover:text-amber-300">StoryVerse Assets</a>
+        </nav>
+        <a href="#price" className="rounded-full bg-[#ff6b1a] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/30">
+          Enroll — ₹299 <span className="ml-1 text-xs line-through opacity-75">₹999</span>
+        </a>
+      </div>
+    </header>
 
     <main>
-      <section className="hero-bg"><div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_.95fr]"><div><span className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-[#211500]"><BookOpen size={14} /> PRACTICAL ODIA WORKSHOP</span><h1 className="font-display mt-5 text-[clamp(2.35rem,8vw,4.15rem)] font-extrabold leading-[1.02]">Build a Real Mobile App Using <span className="text-amber-300">AI Coding Agents.</span></h1><p lang="or" className="font-odia mt-4 text-xl leading-9 text-white/90">AI ସାହାଯ୍ୟରେ ନିଜର Mobile App କିପରି ତିଆରି ହୁଏ ଶିଖନ୍ତୁ!</p><p className="mt-3 max-w-xl text-base leading-7 text-white/75">Learn how an e-book and story shopping application is developed using ChatGPT, Google Antigravity, Flutter, Firebase and Razorpay test integration.</p><div className="mt-6 flex flex-wrap gap-3 text-sm text-white/80"><span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2"><Clock size={16} className="text-amber-300" />1 hour 12 minutes 34 seconds</span><span className="rounded-full border border-white/15 bg-white/5 px-3 py-2">Odia + English technical terms</span></div><div className="mt-7 flex flex-col gap-3 sm:flex-row"><a href="#recording" className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-6 py-4 font-extrabold text-[#211500]"><Play size={17} fill="currentColor" /> Preview the workshop</a><a href="#price" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 font-extrabold text-white">Enroll — ₹299 <ArrowRight size={17} /></a></div></div><a href="#recording" className="group relative block overflow-hidden rounded-[1.6rem] border border-white/15 bg-[#11182b] shadow-2xl"><img src={storyverse} alt="Actual StoryVerse workshop project screen montage: book browsing, cart, checkout and reader" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.02]" /><span className="absolute left-4 top-4 rounded-full bg-[#0b1020]/85 px-3 py-1.5 text-xs font-extrabold text-amber-300">WORKSHOP PROJECT • STORYVERSE</span><span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#080c18] to-transparent p-5 pt-16"><span className="font-display block text-2xl font-extrabold">An e-book & story shopping app</span><span className="mt-1 block text-sm text-white/75">See the actual workshop recording and project screens</span></span></a></div></section>
+      {/* HERO WITH EMBEDDED FREE LESSON VIDEO PREVIEW */}
+      <section className="hero-bg border-b border-white/10">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_.98fr]">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#211500]">
+              <Sparkles size={14} /> Odia + English · First 4 Lessons Free
+            </span>
+            <h1 className="font-display mt-5 text-[clamp(2.1rem,7vw,3.85rem)] font-extrabold leading-[1.04] tracking-tight">
+              Go From Zero Code to a Real <span className="text-amber-300">Working Mobile App</span> With AI.
+            </h1>
+            <p lang="or" className="font-odia mt-4 text-lg font-bold leading-8 text-amber-200/95 sm:text-xl">
+              AI ସାହାଯ୍ୟରେ ନିଜର Mobile App କିପରି ତିଆରି ହୁଏ — Step-by-Step ଓଡ଼ିଆରେ ଶିଖନ୍ତୁ!
+            </p>
+            <p className="mt-3 max-w-xl text-base leading-7 text-white/80">
+              Stop watching random 10-minute AI clips that never ship. Follow all 16 practical lessons to build <strong className="text-white">StoryVerse</strong> — an e-book &amp; story shopping app with ChatGPT, Google Antigravity, Flutter, Firebase &amp; Razorpay. <strong className="text-emerald-300">Watch Lessons 01–04 free right here</strong> before you spend ₹1.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5 text-xs font-bold text-white/85">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 text-emerald-300"><Check size={14} /> 4 Free Preview Videos</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><Clock size={14} className="text-amber-300" /> 16 Step-by-Step Lessons</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><Package size={14} className="text-amber-300" /> Includes storyverse_assets.zip</span>
+            </div>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a href="#price" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
+                Unlock All 16 Lessons — ₹299 <span className="text-xs line-through opacity-75">₹999</span> <ArrowRight size={17} />
+              </a>
+              <a href="#curriculum" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-bold text-white hover:bg-white/10">
+                <BookOpen size={16} /> See Full 16-Lesson Syllabus
+              </a>
+            </div>
+            <p className="mt-3 flex items-center gap-2 text-xs text-white/60">
+              <ShieldCheck size={15} className="text-emerald-300" /> Save 70% today (MRP ₹999) · Instant portal access via your email
+            </p>
+          </div>
 
-      <section id="recording" className="scroll-mt-20 bg-[var(--surface)] px-4 py-12 text-[var(--ink)] sm:px-6 sm:py-16"><div className="mx-auto max-w-5xl"><div className="mx-auto max-w-2xl text-center"><span className="rounded-full bg-[#fff0d5] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#9a4a00]">Actual course recording</span><h2 className="font-display mt-4 text-3xl font-extrabold sm:text-4xl">Watch the StoryVerse build</h2><p className="mt-3 leading-7 text-[var(--muted)]">A 1:12:34 recorded introductory workshop in Odia with English technical terminology. Playback begins when you press play.</p></div><div className="mt-7 overflow-hidden rounded-[1.6rem] bg-[#0b1020] p-2 shadow-2xl sm:p-4"><PlyrYoutubePlayer videoId={VIDEO_ID} title="AI Mobile App Development with AI Coding Agents — Odia Bootcamp" /></div><p className="mt-3 text-center text-xs text-[var(--muted)]">The workshop demonstrates Razorpay in test mode. It does not activate a live payment account or publish an app to a store.</p></div></section>
+          {/* LIVE VIDEO PREVIEW PLAYER IN HERO */}
+          <div id="hero-player" className="rounded-[1.6rem] border border-amber-300/30 bg-[#11182b] p-3 shadow-2xl shadow-black/50 sm:p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+              <span className="truncate text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                Free Preview · Lesson {String(activeMeta.order).padStart(2, "0")} ({formatDuration(activeMeta.duration)})
+              </span>
+              <span className="shrink-0 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300">FREE</span>
+            </div>
+            <div className="aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
+              {selectedLesson ? (
+                <video
+                  key={selectedLesson.id}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={storyverse}
+                  className="h-full w-full"
+                  src={selectedLesson.playbackUrl}
+                >
+                  Your browser does not support HTML video.
+                </video>
+              ) : (
+                <div className="relative flex h-full w-full items-center justify-center">
+                  <img src={storyverse} alt="StoryVerse workshop preview" className="h-full w-full object-cover opacity-35" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                    <span className="mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber-300 text-[#211500]">
+                      <Play size={20} fill="currentColor" />
+                    </span>
+                    <p className="text-sm font-bold text-white" role={lessonsError ? "alert" : "status"}>
+                      {lessonsLoading ? "Loading free preview stream…" : lessonsError}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+            <p className="mt-2.5 truncate px-1 text-sm font-bold text-white">
+              {String(activeMeta.order).padStart(2, "0")}. {activeMeta.title}
+            </p>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {ALL_LESSONS.slice(0, 4).map(l => {
+                const active = selectedOrder === l.order;
+                return (
+                  <button
+                    key={l.order}
+                    type="button"
+                    onClick={() => setSelectedOrder(l.order)}
+                    className={`rounded-xl border px-2.5 py-2 text-left transition ${
+                      active
+                        ? "border-amber-300 bg-amber-300/15 text-amber-200"
+                        : "border-white/10 bg-white/[.04] text-white/75 hover:border-amber-300/40"
+                    }`}
+                  >
+                    <span className="block text-[11px] font-extrabold">Lesson 0{l.order}</span>
+                    <span className="block text-[10px] opacity-75">{formatDuration(l.duration)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <section className="bg-[var(--surface)] px-4 pb-14 text-[var(--ink)] sm:px-6 sm:pb-20"><div className="mx-auto max-w-6xl"><div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">What you’ll learn</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">A practical introduction to AI-assisted app development</h2><ul className="mt-6 grid gap-3">{takeaways.map(item => <li key={item} className="flex gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4"><Check size={19} className="mt-0.5 shrink-0 text-emerald-600" /><span className="text-sm font-semibold leading-6">{item}</span></li>)}</ul></div><div className="overflow-hidden rounded-[1.6rem] bg-[#11182b] text-white"><img src={storyverse} alt="StoryVerse app screens from the workshop project" loading="lazy" className="aspect-[4/3] w-full object-cover" /><div className="p-6"><p className="text-xs font-extrabold uppercase tracking-widest text-amber-300">Practical project</p><h3 className="font-display mt-2 text-2xl font-extrabold">StoryVerse: e-book & story shopping app</h3><p className="mt-2 text-sm leading-6 text-white/70">Follow the concept, user flow, interface planning, app build, database setup and test checkout shown in the recording.</p></div></div></div></div></section>
+      {/* WHO IS THIS FOR */}
+      <section className="bg-[var(--surface)] px-4 py-14 text-[var(--ink)] sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">Why This ₹299 Workshop?</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">Built for People Who Want to Ship, Not Just Watch</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--muted)]">No fluff, no paid AI subscriptions required — just the exact workflow from blank folder to working Android app.</p>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {whoCards.map(c => (
+              <div key={c.tag} className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm">
+                <span className="inline-block rounded-full bg-[#fff0d5] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#9a4a00]">{c.tag}</span>
+                <h3 className="font-display mt-3 text-xl font-extrabold">{c.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      <section className="bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20"><div className="mx-auto max-w-5xl"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">15 chapters • recording timestamps</p><h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">Workshop curriculum</h2><p className="mt-3 text-sm text-white/65">Choose a chapter to open the recording at that point.</p></div><ol className="mt-8 grid gap-3 sm:grid-cols-2">{chapters.map(([n, time, seconds, title]) => <li key={n}><a href={`https://www.youtube.com/watch?v=${VIDEO_ID}&t=${seconds}s`} target="_blank" rel="noopener" className="flex h-full items-start gap-3 rounded-xl border border-white/10 bg-white/[.04] p-4 transition hover:border-amber-300/45 hover:bg-white/[.07]"><span className="font-display text-xl font-extrabold text-amber-300">{n}</span><span className="min-w-0 flex-1"><span className="block font-semibold leading-5">{title}</span><span className="mt-1 block text-xs font-bold tabular-nums text-white/55">{time}</span></span><Play size={15} className="mt-1 shrink-0 text-amber-300" /></a></li>)}</ol><p className="mt-4 text-center text-xs text-white/45">The recording runs to 01:12:34. Chapter timestamps are taken from the supplied workshop outline.</p></div></section>
+      {/* WHAT YOU'LL WALK AWAY WITH + STORYVERSE PROJECT */}
+      <section className="bg-[var(--surface)] px-4 pb-14 text-[var(--ink)] sm:px-6 sm:pb-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-8 lg:grid-cols-[1.05fr_.95fr]">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[.16em] text-orange-700">What You’ll Walk Away With</p>
+              <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">Everything Included in Your ₹299 Enrollment</h2>
+              <ul className="mt-6 grid gap-3">
+                {takeaways.map(item => (
+                  <li key={item} className="flex gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+                    <Check size={19} className="mt-0.5 shrink-0 text-emerald-600" />
+                    <span className="text-sm font-semibold leading-6">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="overflow-hidden rounded-[1.6rem] bg-[#11182b] text-white shadow-xl">
+              <img src={storyverse} alt="StoryVerse app screens from the workshop project" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <div className="p-6">
+                <p className="text-xs font-extrabold uppercase tracking-widest text-amber-300">Included Project</p>
+                <h3 className="font-display mt-2 text-2xl font-extrabold">StoryVerse: E-Book &amp; Story Shopping App</h3>
+                <p className="mt-2 text-sm leading-6 text-white/75">Follow the concept, user flow, interface planning, Flutter build, Firebase database, and Razorpay test checkout across all 16 lessons.</p>
+              </div>
+            </div>
+          </div>
 
-      <section className="bg-[var(--surface)] px-4 py-12 text-[var(--ink)] sm:px-6 sm:py-16"><div className="mx-auto max-w-4xl"><h2 className="font-display text-center text-3xl font-extrabold">Common questions</h2><div className="mt-6 grid gap-3"><details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5"><summary className="cursor-pointer font-bold">What language is the workshop in?</summary><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Odia narration with English technical terms for the tools and development concepts.</p></details><details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5"><summary className="cursor-pointer font-bold">Is Razorpay shown in live payment mode?</summary><p className="mt-3 text-sm leading-6 text-[var(--muted)]">No. The recording demonstrates a Razorpay test integration. It does not take live customer payments.</p></details><details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5"><summary className="cursor-pointer font-bold">Does the recording publish an app to the Play Store?</summary><p className="mt-3 text-sm leading-6 text-[var(--muted)]">It shows Android emulator setup and an app walkthrough. Play Store publishing is not shown as completed in this workshop.</p></details><details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5"><summary className="cursor-pointer font-bold">How do I get the ₹299 workshop?</summary><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Use the WhatsApp button to request the verified payment and access link. This page does not currently have a verified direct checkout URL.</p></details></div></div></section>
+          {/* STORYVERSE ASSETS HIGHLIGHT BOX */}
+          <div id="assets" className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-[1.6rem] border border-orange-300/60 bg-[#fff7ed] p-6 sm:p-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-orange-700">Enrolled-Only Bonus Pack</p>
+              <h3 className="font-display mt-1 text-2xl font-extrabold text-[var(--ink)]">📦 StoryVerse Project Assets (<code>storyverse_assets.zip</code>)</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Downloadable UI designs, curated story covers, and starter project files used in the build — unlocked automatically inside your course portal after ₹299 enrollment.</p>
+            </div>
+            <a href="#price" className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20">
+              Unlock Assets &amp; All 16 Lessons — ₹299 <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
 
-      <section className="bg-[var(--surface)] px-4 py-14 text-[var(--ink)] sm:px-6 sm:py-20"><div className="mx-auto grid max-w-6xl items-center gap-6 rounded-[1.6rem] border border-[var(--line)] bg-[var(--card)] p-5 sm:p-8 md:grid-cols-[160px_1fr]"><img src={mentor} alt="Chandrakanta Behera, CodeBitByBit instructor" loading="lazy" className="mx-auto h-36 w-36 rounded-2xl object-cover" /><div><p className="text-xs font-extrabold uppercase tracking-widest text-orange-700">Instructor</p><h2 className="font-display mt-2 text-2xl font-extrabold">Chandrakanta Behera</h2><p className="mt-2 leading-7 text-[var(--muted)]">A practical introductory workshop taught in Odia, with English terminology for the tools and development concepts.</p><a href="https://chandrakantabehera.dev/" target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 font-bold text-orange-700">View instructor profile <ArrowRight size={16} /></a></div></div></section>
+      {/* FULL 16-LESSON CURRICULUM */}
+      <section id="curriculum" className="bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">16 Step-By-Step Video Lessons</p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">Complete Workshop Curriculum</h2>
+            <p className="mt-3 text-sm text-white/70">Lessons 01–04 are free to watch right now in the hero player above. Lessons 05–16 unlock with ₹299 enrollment.</p>
+          </div>
+          <ol className="mt-8 grid gap-3 sm:grid-cols-2">
+            {ALL_LESSONS.map(lesson => (
+              <li key={lesson.order}>
+                <button
+                  type="button"
+                  onClick={() => pickLesson(lesson.order, lesson.free)}
+                  className={`flex h-full w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition ${
+                    lesson.free
+                      ? "border-emerald-400/35 bg-emerald-400/[.07] hover:border-emerald-300"
+                      : "border-white/10 bg-white/[.03] hover:border-amber-300/40"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className={`font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold ${
+                      lesson.free ? "bg-emerald-400/20 text-emerald-300" : "bg-white/10 text-white/70"
+                    }`}>
+                      {String(lesson.order).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block truncate text-sm font-bold text-white">{lesson.title}</span>
+                      <span className="mt-0.5 block text-xs text-white/55">{formatDuration(lesson.duration)}</span>
+                    </div>
+                  </div>
+                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                    lesson.free ? "bg-emerald-400/20 text-emerald-300" : "bg-amber-300/15 text-amber-300"
+                  }`}>
+                    {lesson.free ? <><Play size={11} fill="currentColor" /> Watch Free</> : <><Lock size={11} /> ₹299</>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-      <section id="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20"><div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/25 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_auto]"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">Workshop access</p><h2 className="font-display mt-2 text-3xl font-extrabold">AI Mobile App Development with AI Coding Agents</h2><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/70"><span>₹299 • one-time</span><span>1:12:34 recording</span><span>Odia + English technical terms</span></div><p className="mt-3 max-w-2xl text-sm leading-6 text-white/60">Includes the recorded workshop and its StoryVerse walkthrough. Razorpay checkout shown in the workshop is test mode; the live purchase uses the separate Razorpay link below.</p></div><div className="flex flex-col gap-3"><p className="font-display text-center text-5xl font-extrabold text-amber-300">₹299</p><WhatsAppLink /><a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-bold"><MessageCircle size={16} /> Ask for the free lesson</a><a href={`${BOOTCAMP_PATH}#free-session`} className="text-center text-xs text-white/55 underline">Or watch the free session on this site</a></div></div><p className="mx-auto mt-4 max-w-5xl text-center text-xs text-white/40">Price shown is ₹299. A direct verified Razorpay checkout link for this offer is not configured in this repository yet.</p></section>
-      <section id="purchase-form" className="scroll-mt-20 bg-[#0b1020] px-4 pb-14 text-white sm:px-6 sm:pb-20"><div className="mx-auto max-w-3xl"><LeadCaptureForm productId="odia-299-workshop" productType="course" source="campaign-299-ai-workshop" checkoutUrl={CHECKOUT_299} checkoutValue={299} submitLabel="Continue to Razorpay — ₹299" title="Register for the workshop" /><p className="mt-3 text-center text-xs leading-5 text-white/50">Use the same email at Razorpay. The course server matches verified payment and sends the access email. <a href={PAID_299_WHATSAPP} target="_blank" rel="noopener" className="underline">Questions? WhatsApp us.</a></p></div></section>
+      {/* FAQ */}
+      <section className="bg-[var(--surface)] px-4 py-12 text-[var(--ink)] sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="font-display text-center text-3xl font-extrabold">Common Questions</h2>
+          <div className="mt-6 grid gap-3">
+            <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <summary className="cursor-pointer font-bold">Do I need prior coding or Flutter experience?</summary>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">No. We start from installing VS Code and Google Antigravity in Lesson 02 and explain every step in Odia with English technical terms.</p>
+            </details>
+            <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <summary className="cursor-pointer font-bold">Do I need paid AI subscriptions to follow along?</summary>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">No. Lessons 05 and 08 specifically show the free tech stack — free-tier AI prompts, Firebase, Netlify, and Razorpay test mode.</p>
+            </details>
+            <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <summary className="cursor-pointer font-bold">Can I watch the first 4 lessons before paying ₹299?</summary>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">Yes — Lessons 01–04 are unlocked right in the hero player above so you can verify the teaching style and audio clarity before enrolling.</p>
+            </details>
+            <details className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+              <summary className="cursor-pointer font-bold">How do I get Lessons 05–16 and storyverse_assets.zip?</summary>
+              <p className="mt-3 text-sm leading-6 text-[var(--muted)]">Pay via Razorpay below using your email. Course access and <code>storyverse_assets.zip</code> unlock inside your portal for that email.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      {/* INSTRUCTOR */}
+      <section className="bg-[var(--surface)] px-4 pb-14 text-[var(--ink)] sm:px-6 sm:pb-16">
+        <div className="mx-auto grid max-w-5xl items-center gap-6 rounded-[1.6rem] border border-[var(--line)] bg-[var(--card)] p-5 sm:p-8 md:grid-cols-[140px_1fr]">
+          <img src={mentor} alt="Chandrakanta Behera, CodeBitByBit instructor" loading="lazy" className="mx-auto h-32 w-32 rounded-2xl object-cover" />
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-orange-700">Instructor</p>
+            <h2 className="font-display mt-1 text-2xl font-extrabold">Chandrakanta Behera</h2>
+            <p className="mt-2 leading-7 text-[var(--muted)]">Practical AI engineering &amp; mobile app development taught in Odia + English.</p>
+            <a href="https://chandrakantabehera.dev/" target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 font-bold text-orange-700">View instructor profile <ArrowRight size={16} /></a>
+          </div>
+        </div>
+      </section>
+
+      {/* CHECKOUT CTA */}
+      <section id="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
+        <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/30 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_auto]">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">Instant Portal Access · Save 70%</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold">Unlock All 16 Lessons + StoryVerse Assets</h2>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
+              <span>✓ 16 HD Lessons</span>
+              <span>✓ storyverse_assets.zip</span>
+              <span>✓ Odia + English</span>
+            </div>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use your active email at Razorpay checkout — your course portal and project assets link directly to your email.</p>
+          </div>
+          <div className="flex flex-col items-center gap-3">
+            <div className="text-center">
+              <span className="font-display text-5xl font-extrabold text-amber-300">₹299</span>
+              <span className="ml-2 text-xl font-bold text-white/45 line-through">₹999</span>
+            </div>
+            <div className="razorpay-embed-btn" data-url={RAZORPAY_299_PAGE} data-text="Pay ₹299 Now" data-color="#FF6B1A" data-size="large" />
+            <a href={RAZORPAY_299_DIRECT} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 underline">
+              Or open direct Razorpay ₹299 link ↗
+            </a>
+            <a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white/80 hover:text-white">
+              <MessageCircle size={15} /> Questions? Ask on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer className="bg-[#080c18] px-4 py-7 text-center text-sm text-white/55"><a href={`${BOOTCAMP_PATH}#free-session`} className="text-amber-300">Watch the free AI session</a><span className="px-3">·</span><a href="/full-stack-ai-bootcamp" className="text-white/60">See the extended bootcamp</a></footer>
+
+    <footer className="bg-[#080c18] px-4 py-7 text-center text-sm text-white/55">
+      <a href={BOOTCAMP_PATH} className="text-amber-300">Watch free AI bootcamp</a>
+      <span className="px-3">·</span>
+      <a href={FULLSTACK_PATH} className="text-white/70">6-Week Course (₹999)</a>
+    </footer>
   </div>;
 }
