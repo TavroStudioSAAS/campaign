@@ -11,6 +11,7 @@
     <!-- End Google Tag Manager -->
     <!-- Meta Pixel Code -->
     <script>
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -21,6 +22,7 @@
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '1451194437075867');
     fbq('track', 'PageView');
+    }
     </script>
     <!-- End Meta Pixel Code -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

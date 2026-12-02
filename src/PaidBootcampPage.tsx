@@ -6,12 +6,10 @@ import { ArrowRight, BookOpen, Check, Clock, Lock, MessageCircle, Package, Play,
 import { BOOTCAMP_PATH, FULLSTACK_PATH } from "./routes";
 import { FREE_LESSON_WHATSAPP } from "./contact";
 import { track } from "./tracking";
+import LeadCaptureForm from "./LeadCaptureForm";
 
-const PREVIEW_LESSONS_API =
-  typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-    ? "http://localhost:5007/api/public/courses/odia-299-workshop/preview-lesson"
-    : "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
-const RAZORPAY_299_DIRECT = "https://rzp.io/rzp/R7lixWwg";
+const PREVIEW_LESSONS_API = "https://lms.tavrostudio.com/api/public/courses/odia-299-workshop/preview-lesson";
+const LMS_CHECKOUT_299 = "https://codebitbybit.com/checkout?course=odia-299-workshop";
 
 type PreviewLesson = { id: string; order: number; title: string; duration: number; playbackUrl: string };
 type PreviewResponse = { success: boolean; title?: string; freeLessonCount?: number; lessons?: PreviewLesson[] };
@@ -115,15 +113,14 @@ export default function PaidBootcampPage() {
 
   function pickLesson(order: number, isFree: boolean) {
     if (!isFree) {
-      track("ai_bootcamp_299_checkout_click", {
-        link_url: RAZORPAY_299_DIRECT,
+      track("ai_bootcamp_299_enroll_intent", {
         link_text: `Lesson ${String(order).padStart(2, "0")} — ₹299`,
         link_area: "curriculum",
         content_name: "Build an Android App with AI in Odia",
         value: 299,
         currency: "INR",
       });
-      window.location.assign(RAZORPAY_299_DIRECT);
+      document.getElementById("price")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     setVideoError("");
@@ -143,7 +140,7 @@ export default function PaidBootcampPage() {
           <a href="#curriculum" className="hover:text-amber-300">16-Lesson Syllabus</a>
           <a href="#assets" className="hover:text-amber-300">StoryVerse Assets</a>
         </nav>
-        <a href={RAZORPAY_299_DIRECT} className="rounded-full bg-[#ff6b1a] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/30 transition hover:-translate-y-0.5">
+        <a href="#price" className="rounded-full bg-[#ff6b1a] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/30 transition hover:-translate-y-0.5">
           Enroll — ₹299 <span className="ml-1 text-xs line-through opacity-75">₹999</span>
         </a>
       </div>
@@ -172,7 +169,7 @@ export default function PaidBootcampPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><Package size={14} className="text-amber-300" /> Includes storyverse_assets.zip</span>
             </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <a href={RAZORPAY_299_DIRECT} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
+              <a href="#price" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
                 Unlock All 16 Lessons — ₹299 <span className="text-xs line-through opacity-75">₹999</span> <ArrowRight size={17} />
               </a>
               <a href="#curriculum" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-4 text-sm font-bold text-white hover:bg-white/10">
@@ -318,7 +315,7 @@ export default function PaidBootcampPage() {
               <h3 className="font-display mt-1 text-2xl font-extrabold text-[var(--ink)]">📦 StoryVerse Project Assets (<code>storyverse_assets.zip</code>)</h3>
               <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Downloadable UI designs, story covers and starter files used in the lessons. Available with the full course after your payment is confirmed.</p>
             </div>
-            <a href={RAZORPAY_299_DIRECT} className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5">
+            <a href="#price" className="inline-flex items-center gap-2 rounded-full bg-[#ff6b1a] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-900/20 transition hover:-translate-y-0.5">
               Unlock Assets &amp; All 16 Lessons — ₹299 <ArrowRight size={16} />
             </a>
           </div>
@@ -408,7 +405,7 @@ export default function PaidBootcampPage() {
 
       {/* CHECKOUT CTA */}
       <section id="price" data-track-area="price" className="scroll-mt-20 bg-[#0b1020] px-4 py-14 text-white sm:px-6 sm:py-20">
-        <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/30 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_auto]">
+        <div className="mx-auto grid max-w-5xl items-center gap-8 rounded-[1.8rem] border border-amber-300/30 bg-[#11182b] p-6 shadow-2xl sm:p-10 md:grid-cols-[1fr_.95fr]">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[.16em] text-amber-300">One-time payment · Course access after confirmation</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold">Unlock All 16 Lessons + StoryVerse Assets</h2>
@@ -417,23 +414,34 @@ export default function PaidBootcampPage() {
               <span>✓ storyverse_assets.zip</span>
               <span>✓ Odia + English</span>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Use the same active email at Razorpay checkout and in your course portal so your enrollment can be matched. Study at your own pace; WhatsApp support is optional.</p>
-          </div>
-          <div className="flex flex-col items-center gap-3">
-            <div className="text-center">
+            <div className="mt-5">
               <span className="font-display text-5xl font-extrabold text-amber-300">₹299</span>
               <span className="ml-2 text-xl font-bold text-white/45 line-through">₹999</span>
             </div>
-            <a href={RAZORPAY_299_DIRECT} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#ff6b1a] px-7 py-4 text-base font-extrabold text-white shadow-xl shadow-orange-950/40 transition hover:-translate-y-0.5">
-              Pay ₹299 Now <ArrowRight size={18} />
-            </a>
-            <a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white/80 hover:text-white">
-              <MessageCircle size={15} /> Questions? Ask on WhatsApp
-            </a>
-            <a href={`https://wa.me/?text=${encodeURIComponent(`Check out this ₹299 AI app development course in Odia: ${shareUrl}`)}`} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-5 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-400/20">
-              <Share2 size={15} /> Share on WhatsApp
-            </a>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">Submit your name, email, and mobile number first, then continue to CodeBitByBit secure checkout to complete your ₹299 enrollment.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={FREE_LESSON_WHATSAPP} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white/80 hover:text-white">
+                <MessageCircle size={15} /> Questions? Ask on WhatsApp
+              </a>
+              <a href={`https://wa.me/?text=${encodeURIComponent(`Check out this ₹299 AI app development course in Odia: ${shareUrl}`)}`} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-5 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-400/20">
+                <Share2 size={15} /> Share on WhatsApp
+              </a>
+            </div>
           </div>
+          <LeadCaptureForm
+            productId="odia-299-workshop"
+            productType="course"
+            kind="checkout-initiated"
+            content="PURCHASE_INITIATED_INR_299"
+            funnelEvent="purchase_initiated_299"
+            source="purchase-initiated-299"
+            checkoutUrl={LMS_CHECKOUT_299}
+            checkoutValue={299}
+            requirePhone
+            prefillRazorpay
+            submitLabel="Continue to Checkout — ₹299"
+            title="Enter your details to enroll"
+          />
         </div>
       </section>
     </main>
